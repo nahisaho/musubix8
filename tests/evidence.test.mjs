@@ -560,6 +560,29 @@ syncBuiltinESMExports();
     'scenario markers without a scenario definition');
   });
 
+  // SDD-TEST: TEST-BDD-TABLE-PIPES
+  test('REQ-BDD-002: scenario rows accept escaped pipes and an optional final delimiter', async (t) => {
+    const { root, contract, bind } = contractFixture(t);
+    writeFileSync(join(root, 'test.mjs'), '// SDD-TEST: TEST-X-01\n// BDD-TEST: SCN-X-01 TEST-X-01\n');
+    const prefix = '| SCN-X-01 | REQ-X-01 | Given a text stream |';
+    const scenarios = [
+    ['escaped pipe inside a cell', String.raw`${prefix} Run cat input \| sort | Output is sorted |`, true],
+    ['no final delimiter', `${prefix} Run the CLI | Output is sorted`, true],
+    ['escaped pipe at the end of the final cell', String.raw`${prefix} Run the CLI | Output ends in \|`, true],
+    ['unescaped extra delimiter', `${prefix} Run cat input | sort | Output is sorted |`, false],
+    ['escaped pipe cannot supply a missing Then cell', String.raw`${prefix} Run cat input \| sort |`, false],
+    ];
+    for (const [name, row, expected] of scenarios) {
+    await t.test(name, () => {
+      writeFileSync(join(root, 'spec.md'), `| REQ-X-01 | behavior | acceptance | test |\n${row}\n`);
+      bind();
+      const result = checkContract(root, contract);
+      assert.equal(result.ok, expected, result.issues.join('\n'));
+      if (!expected) assert.deepEqual(result.issues, ['invalid behavior scenario row']);
+    });
+    }
+  });
+
   // SDD-TEST: TEST-HARD-CHANGE
   test('REQ-HARD-02: new change binds current declarations/inputs and accepts unchanged correct specs', (t) => {
     const { root, contract, bind } = contractFixture(t);

@@ -32,6 +32,8 @@
 
 `.sdd/specs/<feature>.md` のシナリオ表は `Scenario ID | REQ ID | Given | When | Then` の5列とし、各 `SCN-...` 行に既存の `REQ-...` と空でない3条件を記す。対応が必要なテストには `BDD-TEST: SCN-FEATURE-01 TEST-FEATURE-01` markerを一行で宣言する。`SDD-TEST` 定義と既存の `links` によるREQ/TEST対応も引き続き必要。
 
+コマンド例などでセルに縦棒を書く場合は `\|` にする（インラインコード内も同じ）。行の先頭の `|` は必要だが、末尾の区切りは省略できる。
+
 scenario行または `BDD-TEST` markerを使う契約では、全シナリオが少なくとも一つのmarkerに対応すること、markerのシナリオ・テストIDが正本と同じ宣言テストファイルに存在すること、scenarioのREQとTESTが既存 `links` に結ばれることを `contract.mjs check` が検査する。シナリオ/TESTの重複、未知ID、形式不正、対応漏れは拒否する。複数scenarioから同じTESTへの対応は可。scenario行もmarkerもない既存contractは従来どおりで、BDD対応は必須化しない。
 
 この検査は明示IDの機械的整合のみ。Given/When/Thenの意味、期待値、公開境界を通るか、markerが実行されたテストに属するか、テストが実際に実行・成功したかを証明しない。native runnerを別に実行し、必要な結果をevidence manifest/currentに記録する。Gherkin parserや自動test生成はしない。

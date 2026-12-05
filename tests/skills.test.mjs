@@ -40,9 +40,11 @@ test('REQ-BDD-001/003/004: scenario authoring, native execution, and real-path v
   const workflow = readFileSync(join(skill, 'references/workflow.md'), 'utf8');
   const behavior = readFileSync(join(skill, 'references/behavior.md'), 'utf8');
   const spec = readFileSync(join(root, '.sdd/specs/bdd-acceptance.md'), 'utf8');
+  const verification = readFileSync(join(skill, 'references/verification.md'), 'utf8');
 
   assert.match(entry, /BDD\/TDD/);
   assert.match(entry, /REQ → SCN → TEST/);
+  assert.match(entry, /対象assertionに到達したRed/);
   assert.match(interview, /Given \/ When \/ Then/);
   assert.match(interview, /Scenario ID \| REQ ID \| Given \| When \| Then/);
   assert.match(contracts, /BDD-TEST: SCN-FEATURE-01 TEST-FEATURE-01/);
@@ -56,6 +58,14 @@ test('REQ-BDD-001/003/004: scenario authoring, native execution, and real-path v
   assert.match(behavior, /`pass` \/ `fail` \/ `stale` \/ `unverified`/);
   assert.match(behavior, /副作用/);
   assert.match(behavior, /保守レビュー/);
+  assert.match(behavior, /## リスクに応じた反例確認/);
+  for (const risk of ['入力型・境界', '権限・分離', '遷移・副作用', '競合・再送', '累積状態']) {
+    assert.ok(behavior.includes(risk), `behavior guide missing risk check ${risk}`);
+  }
+  assert.match(behavior, /最初の失敗位置・期待値・実際値/);
+  assert.match(behavior, /assertion failureの総数だけでは/);
+  assert.match(verification, /p50\/p95/);
+  assert.match(verification, /閾値のない性能計測は比較用の観測値/);
   for (const id of ['SCN-BDD-001', 'SCN-BDD-002', 'SCN-BDD-003', 'SCN-BDD-004', 'SCN-BDD-005', 'SCN-BDD-006']) {
     assert.ok(spec.includes(id), `BDD specification missing scenario ${id}`);
   }

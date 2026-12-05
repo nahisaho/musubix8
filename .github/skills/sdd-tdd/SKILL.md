@@ -6,7 +6,9 @@ description: 新規 TypeScript/Node.js、Python、Rust 開発と、完成済み�
 
 明示REQ/TEST対応と変更入力bindingの任意検査は [contracts](references/contracts.md)。native計画・runner・意味レビューを置換しない。
 
-具体例をGiven/When/Thenで表し、公開境界から実行する任意の振る舞いシナリオは [behavior](references/behavior.md)。EARS要件とTDDを置換せず、シナリオmarkerだけで実行証拠とはしない。
+具体例をGiven/When/Thenで表し、公開境界から実行する任意の振る舞いシナリオは [behavior](references/behavior.md)。リスクに応じた反例確認、対象assertionに到達したRedの確認、任意の性能証拠と機能gateの分離も扱う。EARS要件とTDDを置換せず、シナリオmarkerだけで実行証拠とはしない。
+
+画面を作成・変更する場合は [画面設計](references/workflow.md#画面の設計) と [ブラウザーでの確認](references/behavior.md#ブラウザーでの確認) を対象範囲に応じて使う。外部入力や権限を扱う場合は [外部入力と権限の設計](references/workflow.md#外部入力と権限の設計) を参照する。テスト・ビルド・CI の失敗や不具合は [原因の切り分け](references/workflow.md#原因の切り分け) を使い、未確認の仮説を原因と断定しない。
 
 記録上のTDD順序、安全な導入/更新preview、宣言依存とUTF8 byte上限による資料選択、任意のEARS形検査は [helpers](references/helpers.md)。利用できないホスト/OSは未検証として残す。
 

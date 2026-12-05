@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inside, isObject, nonempty, snapshot, validId } from './evidence.mjs';
+import { tableCells } from './markdown-table.mjs';
 
 const digest = (data) => createHash('sha256').update(data).digest('hex');
 export const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
@@ -66,7 +67,7 @@ export function checkContract(root, contract) {
       const text = read(inside(root, path)).toString('utf8');
       for (const line of text.split(/\r?\n/)) {
         if (!/^\s*\|\s*SCN-/.test(line)) continue;
-        const cells = line.trim().split('|').slice(1, -1).map((cell) => cell.trim());
+        const cells = tableCells(line);
         requireThat(cells.length === 5 && cells.every(nonempty) &&
           /^SCN-[A-Za-z0-9_-]+$/.test(cells[0]) && /^REQ-[A-Za-z0-9_-]+$/.test(cells[1]),
         'invalid behavior scenario row');

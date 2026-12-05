@@ -1,6 +1,6 @@
 # musubix8 コマンドマニュアル
 
-対象: musubix8 v0.1.0。要件定義から実装までの流れと自然言語による依頼例は [アプリケーション開発手順書](application-development-guide-ja.md) を参照してください。日常の開発はホストの AI に自然言語で依頼し、導入、テストの再現、検証結果の照合が必要な場面でコマンドを使います。
+対象: musubix8 v0.1.1。要件定義から実装までの流れと自然言語による依頼例は [アプリケーション開発手順書](application-development-guide-ja.md) を参照してください。日常の開発はホストの AI に自然言語で依頼し、導入、テストの再現、検証結果の照合が必要な場面でコマンドを使います。
 
 | 目的 | コマンド |
 |---|---|
@@ -24,7 +24,7 @@ npm に公開された版を使う場合は、`npm view musubix8 dist-tags` で�
 npm install musubix8@latest && npx --no musubix8 init
 ```
 
-`@latest` は npm の `latest` タグを選びます。版を固定する場合は、例えば `musubix8@0.1.0` とします。`npx --no` は実行時の追加パッケージ導入を拒否します。ローカルのソースから導入する場合は、取得したソースのパスを指定します。
+`@latest` は npm の `latest` タグを選びます。版を固定する場合は `npm view musubix8 versions` で公開済みの版を確認し、例えば `musubix8@0.1.1` と指定します。`npx --no` は実行時の追加パッケージ導入を拒否します。ローカルのソースから導入する場合は、取得したソースのパスを指定します。
 
 ```sh
 node "/path/to/musubix8/bin/musubix.mjs" init
@@ -182,13 +182,13 @@ node <source>/scripts/install.mjs preview|apply <source> <target-root> copy|link
 
 ```sh
 source_skill=/path/to/musubix8/.github/skills/sdd-tdd
-node "$source_skill/scripts/install.mjs" preview "$source_skill" "$PWD" copy musubix8@0.1.0
+node "$source_skill/scripts/install.mjs" preview "$source_skill" "$PWD" copy musubix8@0.1.1
 ```
 
 `preview` は書き込まず、`ok`、`baseline`、`differences`、問題があれば `issues` を返します。`ok: true` と差分、導入元・対象 root・`copy`・版またはコミットなどの識別ラベルを確認し、反映するときだけ同じ引数で実行します。
 
 ```sh
-node "$source_skill/scripts/install.mjs" apply "$source_skill" "$PWD" copy musubix8@0.1.0
+node "$source_skill/scripts/install.mjs" apply "$source_skill" "$PWD" copy musubix8@0.1.1
 ```
 
 `copy` は両ホストにコピー、`link` は Claude Code 側を Copilot CLI 側への相対シンボリックリンクにします。`--adopt` は既存の手動配置と**完全一致する導入元**を基準として登録する場合に限ります。差分を強制上書きするオプションではありません。[導入・更新の詳細](../.github/skills/sdd-tdd/references/helpers.md#安全な導入更新)を参照してください。

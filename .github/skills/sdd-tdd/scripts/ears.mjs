@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { tableCells } from './markdown-table.mjs';
 
 const NOTE = 'Checked the sentence form only against the patterns in references/interview.md (Japanese mapping is ' +
   'non-standard guidance, heuristic, may give false positives/negatives). Passing does not mean complete, correct or ' +
@@ -10,8 +11,6 @@ const AMBIGUOUS = [/\bappropriate(?:ly)?\b/i, /\bfast(?:er)?\b/i, /\bquick(?:ly)
 const FINISH = /(?:し)?なければならない$/;
 const PATTERNS = { when: 'event', while: 'state', where: 'optional', if: 'unwanted' };
 const ONE = 'more than one response in a row (one requirement per ID)';
-
-const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
 function english(text) {
   const clauses = [];
@@ -63,7 +62,7 @@ export function checkEars(files, { strict = false, read = (file) => readFileSync
   for (const file of files) {
     read(file).split(/\r?\n/).forEach((line, index) => {
       if (!/^\s*\|\s*REQ-[A-Za-z0-9_-]+\s*\|/.test(line)) return;
-      const row = cells(line);
+      const row = tableCells(line);
       const where = { file, line: index + 1, id: row[0] };
       if (row.length !== 4) {
         skipped.push({ ...where, reason: 'skipped: not an EARS-form table (expected 4 columns: REQ ID | EARS要件 | 受入条件と反例 | テスト)' });

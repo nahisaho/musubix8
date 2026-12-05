@@ -2,6 +2,13 @@
 
 English | [日本語](CHANGELOG-ja.md)
 
+## musubix8 0.1.1
+
+- Fixes the optional BDD contract check so scenario tables accept escaped pipes (`\|`) inside cells and rows without a trailing delimiter. The EARS form check now uses the same table parsing.
+- Expands the `sdd-tdd` guidance for choosing risk-based counterexamples, confirming that Red reaches the intended assertion rather than failing during setup, and keeping performance measurements separate from functional pass/fail.
+- Adds guidance for UI design, browser acceptance checks, external inputs and permissions, and troubleshooting test, build, and CI failures. These are instructions for the agent, not new automated gates.
+- Updates the [Japanese application development guide](docs/application-development-guide-ja.md) with a quick start and a side-by-side pstack experiment that explains what the comparison did and did not verify.
+
 ## musubix8 0.1.0
 
 - First musubix8 release, based on musubix7 0.1.8. The npm package is `musubix8`, and `musubix8 init` installs the three Skills for Copilot CLI and Claude Code.

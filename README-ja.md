@@ -28,6 +28,11 @@ GitHub Copilot CLI と Claude Code で利用できます。
 [アプリケーション開発手順書](docs/application-development-guide-ja.md) ·
 [変更履歴（Gitソース）](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG-ja.md)
 
+**アプリ開発での検証:** musubix8 0.1.1 を使って Node.js/SQLite で注文台帳を開発し、15件のテストが成功しました。
+12シナリオすべてで成功の証跡を確認し、台帳アプリの在庫保存の不具合は対象の検証条件で Red を確認し、修正後に同じテストで Green を確認しました。
+今回の範囲で musubix8 本体の不具合は観測されていません。本番運用の可否は検証していません。
+[検証結果](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG-ja.md#musubix8-011)を参照してください。
+
 ## Skillを選ぶ
 
 

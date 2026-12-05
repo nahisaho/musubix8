@@ -9,6 +9,19 @@ English | [日本語](CHANGELOG-ja.md)
 - Adds guidance for UI design, browser acceptance checks, external inputs and permissions, and troubleshooting test, build, and CI failures. These are instructions for the agent, not new automated gates.
 - Updates the [Japanese application development guide](docs/application-development-guide-ja.md) with a quick start and a side-by-side pstack experiment that explains what the comparison did and did not verify.
 
+### Post-release validation — 2026-12-05
+
+A synthetic order, inventory, payment, shipping, and refund ledger was built using
+musubix8 0.1.1 on Node.js 24 and SQLite. All 15 tests passed with no skips. All 12
+requirements passed the EARS form check, all `REQ → SCN → TEST` links passed the
+contract check, and current evidence reported all 12 scenarios as passing.
+
+Four processes handled 80 orders, retrying 139 revision conflicts while preserving
+inventory, refund, and audit consistency. An inventory persistence bug involving a
+reserved product ID was reproduced and fixed in the trial app, not in musubix8.
+No musubix8 defect was observed in this trial. It did not cover crash recovery
+after forced termination, live payments, production authentication, or sustained load.
+
 ## musubix8 0.1.0
 
 - First musubix8 release, based on musubix7 0.1.8. The npm package is `musubix8`, and `musubix8 init` installs the three Skills for Copilot CLI and Claude Code.

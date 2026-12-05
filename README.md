@@ -28,6 +28,12 @@ evidence-backed requirements extraction and technical writing with Japanese revi
 [Application development guide (Japanese)](docs/application-development-guide-ja.md) ·
 [Changelog (Git source)](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG.md)
 
+**Application trial:** With musubix8 0.1.1, a Node.js/SQLite order ledger
+passed 15 tests, with passing evidence for all 12 scenarios. An assertion-level
+Red → Green check caught and verified a fix for an inventory persistence bug
+in the trial app. No musubix8 defect was observed in this trial; it did not test
+production readiness. See the [validation results](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG.md#musubix8-011).
+
 ## Choose a Skill
 
 | Skill | When to use it |

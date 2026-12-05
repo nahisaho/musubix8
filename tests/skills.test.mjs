@@ -28,6 +28,54 @@ function verifySkill(dir, name = 'sdd-tdd', hasReferences = true) {
 
 test('REQ-INIT-006: メタデータと相対参照が有効', () => verifySkill(skill));
 
+// SDD-TEST: TEST-BDD-DOCS
+// BDD-TEST: SCN-BDD-003 TEST-BDD-DOCS
+// BDD-TEST: SCN-BDD-004 TEST-BDD-DOCS
+// BDD-TEST: SCN-BDD-005 TEST-BDD-DOCS
+// BDD-TEST: SCN-BDD-006 TEST-BDD-DOCS
+test('REQ-BDD-001/003/004: scenario authoring, native execution, and real-path verification guidance are explicit', () => {
+  const entry = readFileSync(join(skill, 'SKILL.md'), 'utf8');
+  const interview = readFileSync(join(skill, 'references/interview.md'), 'utf8');
+  const contracts = readFileSync(join(skill, 'references/contracts.md'), 'utf8');
+  const workflow = readFileSync(join(skill, 'references/workflow.md'), 'utf8');
+  const behavior = readFileSync(join(skill, 'references/behavior.md'), 'utf8');
+  const spec = readFileSync(join(root, '.sdd/specs/bdd-acceptance.md'), 'utf8');
+
+  assert.match(entry, /BDD\/TDD/);
+  assert.match(entry, /REQ → SCN → TEST/);
+  assert.match(interview, /Given \/ When \/ Then/);
+  assert.match(interview, /Scenario ID \| REQ ID \| Given \| When \| Then/);
+  assert.match(contracts, /BDD-TEST: SCN-FEATURE-01 TEST-FEATURE-01/);
+  assert.match(workflow, /公開境界の受入実行が外側のBDD/);
+  assert.match(behavior, /## 実アプリを検証する手順/);
+  for (const step of ['Launch', 'Doctor', 'Drive', 'Evidence', 'Cleanup', 'feature map']) {
+    assert.ok(behavior.includes(step), `behavior guide missing ${step}`);
+  }
+  assert.match(behavior, /marker.*実行成功の証拠ではない/);
+  assert.match(behavior, /SCN.*checks/);
+  assert.match(behavior, /`pass` \/ `fail` \/ `stale` \/ `unverified`/);
+  assert.match(behavior, /副作用/);
+  assert.match(behavior, /保守レビュー/);
+  for (const id of ['SCN-BDD-001', 'SCN-BDD-002', 'SCN-BDD-003', 'SCN-BDD-004', 'SCN-BDD-005', 'SCN-BDD-006']) {
+    assert.ok(spec.includes(id), `BDD specification missing scenario ${id}`);
+  }
+  for (const file of ['README.md', 'README-ja.md']) {
+    assert.match(readFileSync(join(root, file), 'utf8'), /references\/behavior\.md/);
+  }
+});
+
+// SDD-TEST: TEST-BDD-EVIDENCE-DOCS
+// BDD-TEST: SCN-BDD-006 TEST-BDD-EVIDENCE-DOCS
+test('REQ-BDD-005: evidence guide documents optional scenario mapping and status semantics', () => {
+  const verification = readFileSync(join(skill, 'references/verification.md'), 'utf8');
+  const helpers = readFileSync(join(skill, 'references/helpers.md'), 'utf8');
+  assert.match(verification, /"scenarios":\s*\[\{"id":"SCN-CART-01","checks":\["scenario"\]\}\]/);
+  for (const status of ['pass', 'fail', 'stale', 'unverified']) assert.ok(verification.includes(status), status);
+  assert.match(helpers, /同一の対象テストと同一command/);
+  assert.match(helpers, /Red.*Green/);
+  assert.match(helpers, /ログ/);
+});
+
 test('Issue #37: Skills require EARS requirement sentences and state that the optional check is form-only', () => {
   const sdd = readFileSync(join(skill, 'SKILL.md'), 'utf8');
   const interview = readFileSync(join(skill, 'references/interview.md'), 'utf8');

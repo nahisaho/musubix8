@@ -49,7 +49,8 @@ export function checkContract(root, contract) {
       return ids;
     };
     const reqs = definitions(contract.specs, /^\|\s*(REQ-[A-Za-z0-9_-]+)\s*\|/gm, 'REQ');
-    const tests = definitions(contract.tests, /^\s*(?:\/\/|#|<!--|\/\*|\*)?\s*SDD-TEST:\s*(TEST-[A-Za-z0-9_-]+)\s*(?:-->|\*\/)?\s*$/gm, 'TEST');
+    const testPattern = /^\s*(?:\/\/|#|<!--|\/\*|\*)?\s*SDD-TEST:\s*(TEST-[A-Za-z0-9_-]+)\s*(?:-->|\*\/)?\s*$/gm;
+    const tests = definitions(contract.tests, testPattern, 'TEST');
     requireThat(Array.isArray(contract.links) && contract.links.length > 0, 'missing links');
     const pairs = new Set();
     for (const link of contract.links) {
@@ -60,6 +61,45 @@ export function checkContract(root, contract) {
     }
     requireThat([...reqs].every((req) => contract.links.some((l) => l.req === req)) &&
       [...tests].every((test) => contract.links.some((l) => l.test === test)), 'unmapped REQ/TEST');
+    const scenarios = new Map();
+    for (const path of contract.specs) {
+      const text = read(inside(root, path)).toString('utf8');
+      for (const line of text.split(/\r?\n/)) {
+        if (!/^\s*\|\s*SCN-/.test(line)) continue;
+        const cells = line.trim().split('|').slice(1, -1).map((cell) => cell.trim());
+        requireThat(cells.length === 5 && cells.every(nonempty) &&
+          /^SCN-[A-Za-z0-9_-]+$/.test(cells[0]) && /^REQ-[A-Za-z0-9_-]+$/.test(cells[1]),
+        'invalid behavior scenario row');
+        const [scenario, req] = cells;
+        requireThat(reqs.has(req), `unknown scenario REQ: ${req}`);
+        requireThat(!scenarios.has(scenario), `duplicate scenario: ${scenario}`);
+        scenarios.set(scenario, req);
+      }
+    }
+    const scenarioPairs = new Set();
+    const mappedScenarios = new Set();
+    const scenarioMarker = /^\s*(?:\/\/|#|<!--|\/\*|\*)?\s*BDD-TEST:\s*(SCN-[A-Za-z0-9_-]+)\s+(TEST-[A-Za-z0-9_-]+)\s*(?:-->|\*\/)?\s*$/;
+    const scenarioMarkerStart = /^\s*(?:(?:\/\/|#|<!--|\/\*|\*)\s*)?BDD-TEST:/;
+    for (const path of contract.tests) {
+      const text = read(inside(root, path)).toString('utf8');
+      const localTests = new Set([...text.matchAll(testPattern)].map((match) => match[1]));
+      for (const line of text.split(/\r?\n/)) {
+        if (!scenarioMarkerStart.test(line)) continue;
+        const match = line.match(scenarioMarker);
+        requireThat(match, 'invalid BDD-TEST marker');
+        const [, scenario, test] = match;
+        requireThat(scenarios.has(scenario) && localTests.has(test), `unknown scenario/TEST: ${scenario}/${test}`);
+        const req = scenarios.get(scenario);
+        requireThat(contract.links.some((link) => link.req === req && link.test === test),
+          `scenario REQ/TEST link missing: ${req}/${test}`);
+        const pair = `${scenario}:${test}`;
+        requireThat(!scenarioPairs.has(pair), `duplicate scenario/TEST link: ${pair}`);
+        scenarioPairs.add(pair);
+        mappedScenarios.add(scenario);
+      }
+    }
+    requireThat(scenarios.size === mappedScenarios.size &&
+      [...scenarios.keys()].every((scenario) => mappedScenarios.has(scenario)), 'unmapped behavior scenario');
     const required = new Set([...contract.specs, ...contract.tests]);
     if (contract.change !== undefined) {
       const c = contract.change;

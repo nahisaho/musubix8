@@ -2,11 +2,20 @@
 
 [English](CHANGELOG.md) | 日本語
 
-主な変更の履歴です。公開日はcommit日ではなく、
+## musubix8 0.1.0
+
+- musubix7 0.1.8 を土台にした musubix8 の初版です。npm パッケージは `musubix8` で、`musubix8 init` が Copilot CLI と Claude Code 向けに3つのスキルを導入します。
+- EARS 要件と Red → Green の TDD を維持し、Given/When/Then シナリオ、任意の `REQ → SCN → TEST` 対応検査、UI・API・CLI の実利用経路を使った検証手順を追加しました。
+- シナリオごとの証跡状態を表示し、実行結果を現在のシナリオ対応と照合します。対応の記録がない旧結果は再実行が必要です。Node.js では必須テスト名が実際に成功したことを任意で照合できます。
+- [アプリケーション開発手順書](docs/application-development-guide-ja.md)を同梱します。GitHub Actions はソースとアーカイブの検証までとし、npm 公開は手動で行います。
+
+## 継承元 musubix7 の履歴
+
+以下は musubix7 の各版です。公開日はcommit日ではなく、
 [npm公開記録](https://registry.npmjs.org/musubix7)とリンク先のGitHub Releaseに基づく
 **UTC日付**です。
 
-## 0.1.8 - 2026-11-29
+### 0.1.8 - 2026-11-29
 
 所有者依頼 [#45](https://github.com/nahisaho/musubix7/issues/45)、
 [#46](https://github.com/nahisaho/musubix7/issues/46)。
@@ -28,7 +37,7 @@
 - 未実施: 自走プロファイル・サブエージェント委譲の実host（Copilot/Claude）での実行、完全な自律のend-to-end実行、
   Node 22実行、OS matrix、GiNZA再実行。
 
-## 0.1.7 - 2026-11-29（npm公開済み・tag・GitHub Release作成済み）
+### 0.1.7 - 2026-11-29（npm公開済み・tag・GitHub Release作成済み）
 
 所有者依頼 [#42](https://github.com/nahisaho/musubix7/issues/42)、
 [#43](https://github.com/nahisaho/musubix7/issues/43)、
@@ -60,7 +69,7 @@ tagの同梱ファイルと一致します（28 entriesすべてを比較）。
   `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`。Git限定の変更（`docs/`、`examples/`、test、変更履歴）はarchiveに含まれません。
 - 未実施: EARS形検査の実host（Copilot/Claude）での実行、Node 22での実行、OS matrix、GiNZAの再実行。
 
-## 0.1.6 - 2026-11-29（tag・GitHub Release作成済み・npm公開済み）
+### 0.1.6 - 2026-11-29（tag・GitHub Release作成済み・npm公開済み）
 
 所有者依頼 [#37](https://github.com/nahisaho/musubix7/issues/37)、
 [#38](https://github.com/nahisaho/musubix7/issues/38)、
@@ -94,7 +103,7 @@ tagの同梱ファイルと一致します（27 entriesすべてを比較）。�
   `package.json`。0.1.5以降のGit限定の変更（`docs/`のガイド、`examples/`）はarchiveに含まれず、
   許可リストは27 entriesのままです。
 
-## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
+### [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
 [#36](https://github.com/nahisaho/musubix7/issues/36) として 05:07:25.703Z UTC
 （日本時間14:07）にnpmへ公開。`npm view`で`latest`とdist-tagsが 0.1.5 であることを確認。
@@ -114,7 +123,7 @@ registry archive（58,445 bytes、27 entries、SHA256
 - 不変の`v0.1.4` source以後、Git限定で日本語AI Codingガイドとショッピングサイト例も
   追加されています。npmには同梱せず、READMEからGitHubのガイドへ参照します。
 
-## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
+### [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
 
 所有者が手動でnpmへ公開した時刻は**04:56:12.148Z**（**日本時間13:56:12.148**）です。
 **2026-11-28**の確認時点でnpm `latest`は**0.1.4**です。
@@ -132,7 +141,7 @@ registry archive（58,445 bytes、27 entries、SHA256
   このtagのGitHub Releaseは別途作成されていません。同梱READMEは準備時の説明を保持し、
   今回の公開状態の文書追補はそのarchiveには含まれません。
 
-## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
+### [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
 0.1.4公開前の**2026-11-28**の確認時点ではnpm `latest`は**0.1.3**で、
@@ -162,7 +171,7 @@ npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
   全OS・全hostワークフローやWindowsでのGiNZA/model実行の実証ではなく、
   広い受入範囲の[#15](https://github.com/nahisaho/musubix7/issues/15)は未完です。
 
-## [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
+### [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
 
 - 所有者が公開した、訂正・検証済みの**21ファイル**配布版です。
   `musubix init`、`sdd-tdd`、`existing-code-requirements`、MIT表示、英日READMEを含みます。
@@ -172,7 +181,7 @@ npm公開時刻は**00:51:35.173Z**（**日本時間09:51:35.173**）です。
   GitHub Releaseは**23:49:02Z**に公開されました
   （どちらも**日本時間2026-11-27**）。
 
-## 0.1.1 / 0.1.0 - 2026-11-26
+### 0.1.1 / 0.1.0 - 2026-11-26
 
 - npm公開時刻：[0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)は**22:45:42Z**、
   [0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)は**22:11:11Z**です

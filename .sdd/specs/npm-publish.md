@@ -1,4 +1,13 @@
-# GitHub Actionsによるnpm公開準備 (Issue23 / item19 revision4)
+# npm公開準備
+
+## musubix8 v0.1.0 の手動公開
+
+musubix8 の最初の npm パッケージは `musubix8@0.1.0` とし、`musubix8 init` が3つのスキルを両ホストに配置する。
+アーカイブには日英 README、アプリケーション開発手順書、CLI、スキルとライセンスを含める。テスト、開発証跡、実例は含めない。
+既存の archive 検証で全項目・内容・ライセンスを確認し、検証した同一ファイルと SHA-256 を手動公開用に渡す。
+GitHub Actions の手動起動はソース SHA・バージョン・テスト・アーカイブの検証のみ。npm 認証や公開は所有者が手元で行う。
+
+以下は継承元 musubix7 の公開方式と検証記録（Issue23 / item19 revision4 以降）であり、musubix8 の公開には適用しない。
 
 ## 目的・権限
 

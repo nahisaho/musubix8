@@ -29,7 +29,7 @@ Orca で委譲する依頼だけに使う薄いプロファイル。通常の Co
 
 不要な Orca 識別は `not-applicable` と理由を記し、別依頼の識別を流用しない。root は編集対象 / 実行場所と一致させる。operations の参照先には許可操作と、既存成果保全・共有設定・公開 / push / 破壊操作等の禁止を明記する。実装Agent と互換性検証専用ホストを混同せず、後者には未依頼の実装を委譲しない。
 
-GitHub Issue は **musubix7 本体の実在する改善 / 不具合のみ**。dogfood 自身の課題はそのプロジェクト内の仕様 / task / ローカル記録へ。handoff / 通知 / 成果には秘密・認証・private raw session log・DBを含めない。必要な時刻・ID・選択設定・hash・結果だけを機微情報なしで記録する。
+GitHub Issue は **musubix8 本体の実在する改善 / 不具合のみ**。dogfood 自身の課題はそのプロジェクト内の仕様 / task / ローカル記録へ。handoff / 通知 / 成果には秘密・認証・private raw session log・DBを含めない。必要な時刻・ID・選択設定・hash・結果だけを機微情報なしで記録する。
 
 ## 2. preflight は二つを混ぜない
 

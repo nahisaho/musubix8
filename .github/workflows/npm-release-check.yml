@@ -1,5 +1,5 @@
-name: Publish npm package
-run-name: Publish musubix7@${{ inputs.version }} from ${{ inputs.commit }}
+name: Verify npm release
+run-name: Verify musubix8@${{ inputs.version }} from ${{ inputs.commit }}
 
 on:
   workflow_dispatch:
@@ -17,14 +17,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-publish
+  group: npm-release-check
   cancel-in-progress: false
 
 jobs:
-  publish:
-    if: github.repository == 'nahisaho/musubix7'
+  verify:
+    if: github.repository == 'nahisaho/musubix8'
     runs-on: ubuntu-24.04
-    environment: npm-publish
     timeout-minutes: 15
     env:
       EXPECTED_VERSION: ${{ inputs.version }}
@@ -45,7 +44,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '24.22.1'
-          registry-url: https://registry.npmjs.org/
           package-manager-cache: false
       - name: Confirm runtime, commit and version
         run: |
@@ -61,14 +59,4 @@ jobs:
           mkdir -p "$RUNNER_TEMP/package"
           npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/package" > "$RUNNER_TEMP/package/pack.json"
           TARBALL="$(node scripts/check-package.mjs "$RUNNER_TEMP/package/pack.json" "$EXPECTED_VERSION")"
-          sha256sum "$TARBALL" > "$RUNNER_TEMP/package/verified.sha256"
-      - name: Publish verified archive
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::NPM_TOKEN is unavailable in environment npm-publish"
-            exit 1
-          fi
-          sha256sum --check "$RUNNER_TEMP/package/verified.sha256"
-          npm publish "$RUNNER_TEMP/package/musubix7-$EXPECTED_VERSION.tgz" --ignore-scripts --access public --registry https://registry.npmjs.org/ --provenance=false
+          sha256sum "$TARBALL"

@@ -166,6 +166,185 @@ test('REQ-INIT-009: missing/corrupt/interrupted/failed/未完了/skip を拒否�
   assert.match(run(root, 'check', manifest).stdout, /interrupted/);
 });
 
+// SDD-TEST: TEST-BDD-PENDING
+// BDD-TEST: SCN-BDD-007 TEST-BDD-PENDING
+test('REQ-BDD-005: documented pre-execution result remains unverified, not stale', (t) => {
+  const { root, manifest, check, pass, current } = fixture(t);
+  const scenarios = [{ id: 'SCN-BDD-007', checks: [check.id] }];
+  writeFileSync(manifest, JSON.stringify({ checks: [check], scenarios }));
+  const incoming = join(root, 'pending.json');
+  writeFileSync(incoming, JSON.stringify({ id: check.id, status: 'incomplete', executed: false }));
+  assert.equal(run(root, 'record', manifest, check.id, incoming).status, 0);
+  const pending = run(root, 'check', manifest, '--json');
+  assert.equal(pending.status, 1);
+  assert.equal(JSON.parse(pending.stdout).scenarios[0].status, 'unverified');
+
+  writeFileSync(current, JSON.stringify({ ...pass, command: 'changed command' }));
+  const stale = run(root, 'check', manifest, '--json');
+  assert.equal(stale.status, 1);
+  assert.equal(JSON.parse(stale.stdout).scenarios[0].status, 'stale');
+
+  writeFileSync(current, JSON.stringify({
+    ...pass, status: 'incomplete', executed: true, scenarios: ['SCN-BDD-007'],
+  }));
+  const incomplete = run(root, 'check', manifest, '--json');
+  assert.equal(incomplete.status, 1);
+  assert.equal(JSON.parse(incomplete.stdout).scenarios[0].status, 'unverified');
+});
+
+// SDD-TEST: TEST-HARD-BDD-EVIDENCE
+// BDD-TEST: SCN-BDD-006 TEST-HARD-BDD-EVIDENCE
+test('REQ-BDD-005: scenario evidence distinguishes pass, unverified, fail, and stale', (t) => {
+  const { root, manifest, check, pass, dir } = fixture(t);
+  const scenarioCheck = { id: 'scenario', command: 'node --test scenario.test.mjs', inputs: ['unrelated.md'] };
+  const scenarioPass = {
+    ...pass, id: scenarioCheck.id, command: scenarioCheck.command,
+    inputs: snapshot(root, scenarioCheck.inputs), scenarios: ['SCN-BDD-EVIDENCE-02'],
+  };
+  writeFileSync(join(dir, 'current', 'test.json'), JSON.stringify({ ...pass, scenarios: ['SCN-BDD-006'] }));
+  writeFileSync(join(dir, 'current', 'scenario.json'), JSON.stringify(scenarioPass));
+  const scenarios = [
+    { id: 'SCN-BDD-006', checks: [check.id] },
+    { id: 'SCN-BDD-EVIDENCE-02', checks: [scenarioCheck.id] },
+  ];
+  writeFileSync(manifest, JSON.stringify({ checks: [check, scenarioCheck], scenarios }));
+  const inspect = () => JSON.parse(run(root, 'check', manifest, '--json').stdout);
+
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'pass']);
+  assert.match(run(root, 'check', manifest).stdout, /SCN-BDD-006: PASS/);
+  rmSync(join(dir, 'current', 'scenario.json'));
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'unverified']);
+
+  writeFileSync(join(dir, 'current', 'scenario.json'), JSON.stringify({
+    ...scenarioPass, status: 'fail', exitCode: 1,
+  }));
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'fail']);
+  writeFileSync(join(root, 'unrelated.md'), 'changed failing-check input');
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'stale']);
+
+  writeFileSync(join(dir, 'current', 'scenario.json'), JSON.stringify(scenarioPass));
+  writeFileSync(join(root, 'unrelated.md'), 'changed scenario evidence input');
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'stale']);
+  assert.equal(inspect().ok, false);
+
+  writeFileSync(join(root, 'unrelated.md'), 'notes');
+  writeFileSync(manifest, JSON.stringify({
+    checks: [check, { ...scenarioCheck, command: 'node --test changed.mjs' }], scenarios,
+  }));
+  assert.deepEqual(inspect().scenarios.map(({ status }) => status), ['pass', 'stale']);
+
+  writeFileSync(manifest, JSON.stringify({
+    checks: [check], scenarios: [{ id: 'SCN-BDD-EVIDENCE-03', checks: ['unknown'] }],
+  }));
+  assert.equal(inspect().ok, false, 'unknown check references are rejected');
+});
+
+// SDD-TEST: TEST-BDD-EVIDENCE-SCOPE
+// BDD-TEST: SCN-BDD-008 TEST-BDD-EVIDENCE-SCOPE
+test('REQ-BDD-006: changing scenario scope cannot reuse a passing check', (t) => {
+  const { root, manifest, check, pass, current, dir } = fixture(t);
+  const other = { ...check, id: 'other' };
+  const checks = [check, other];
+  const a = 'SCN-BDD-008';
+  const b = 'SCN-OTHER';
+  const save = (aChecks) => writeFileSync(manifest, JSON.stringify({
+    checks, scenarios: [{ id: a, checks: aChecks }, { id: b, checks: [other.id] }],
+  }));
+  const inspect = (exit) => {
+    const result = run(root, 'check', manifest, '--json');
+    assert.equal(result.status, exit, result.stdout + result.stderr);
+    return JSON.parse(result.stdout).scenarios.map(({ status }) => status);
+  };
+  const otherCurrent = join(dir, 'current', 'other.json');
+  const otherPass = { ...pass, id: other.id };
+  writeFileSync(current, JSON.stringify({ ...pass, scenarios: [a] }));
+  writeFileSync(otherCurrent, JSON.stringify({ ...otherPass, scenarios: [b] }));
+  save([check.id]);
+  assert.deepEqual(inspect(0), ['pass', 'pass']);
+
+  writeFileSync(current, JSON.stringify(pass));
+  assert.deepEqual(inspect(1), ['stale', 'pass'], 'legacy result lacks a binding');
+  writeFileSync(current, JSON.stringify({ ...pass, scenarios: [a] }));
+  save([other.id]);
+  assert.deepEqual(inspect(1), ['stale', 'stale']);
+  writeFileSync(otherCurrent, JSON.stringify({ ...otherPass, scenarios: [a, a] }));
+  assert.deepEqual(inspect(1), ['stale', 'stale'], 'duplicate bindings cannot replace other IDs');
+  writeFileSync(otherCurrent, JSON.stringify({ ...otherPass, scenarios: [b, a] }));
+  assert.deepEqual(inspect(1), ['pass', 'pass'], 'old check has not lost its binding yet');
+  writeFileSync(current, JSON.stringify(pass));
+  assert.deepEqual(inspect(0), ['pass', 'pass']);
+});
+
+// SDD-TEST: TEST-BDD-NAMED-NODE
+// BDD-TEST: SCN-BDD-009 TEST-BDD-NAMED-NODE
+test('REQ-BDD-007: required names must be real passing cases in a complete native run', (t) => {
+  const { root, manifest, check, pass, current } = fixture(t);
+  const reporter = fileURLToPath(new URL('../.github/skills/sdd-tdd/scripts/node-test-report.mjs', import.meta.url));
+  writeFileSync(join(root, 'test.mjs'), `import { suite, test } from 'node:test';
+test('required first', () => {});
+test('required second', () => {});
+test('skippable', { skip: true }, () => {});
+test('unfinished', { todo: true }, () => {});
+test('duplicate', () => {});
+test('duplicate', () => {});
+suite('not a test', () => test('child', () => {}));
+`);
+  const output = 'report.json';
+  const scenario = 'SCN-BDD-009';
+  const save = (command, nodeTests, nodeReport) => {
+    writeFileSync(manifest, JSON.stringify({
+      checks: [{ ...check, command, nodeTests }], scenarios: [{ id: scenario, checks: [check.id] }],
+    }));
+    writeFileSync(current, JSON.stringify({
+      ...pass, command, scenarios: [scenario], inputs: snapshot(root, check.inputs), nodeReport,
+    }));
+  };
+  const inspect = (exit) => {
+    const result = run(root, 'check', manifest, '--json');
+    assert.equal(result.status, exit, result.stdout + result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const execute = (args) => spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', env });
+  const empty = ['--test', '--test-name-pattern=^missing$', 'test.mjs'];
+  const native = execute(empty);
+  assert.equal(native.status, 0, native.stdout + native.stderr);
+  save(`node ${empty.join(' ')}`, ['required first']);
+  assert.match(inspect(1).issues[0], /missing or invalid Node test report/);
+
+  writeFileSync(join(root, 'empty.test.mjs'), '');
+  const observe = (pattern, names, ...extraFiles) => {
+    const args = ['--test', `--test-reporter=${reporter}`, `--test-name-pattern=${pattern}`, 'test.mjs', ...extraFiles];
+    const result = execute(args);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.ok(result.stdout, result.stderr);
+    writeFileSync(join(root, output), result.stdout);
+    save(`node ${args.map((arg) => JSON.stringify(arg)).join(' ')}`, names, {
+      path: output, sha256: snapshot(root, [output])[output],
+    });
+  };
+  observe('^required', ['required first', 'required second'], 'empty.test.mjs');
+  assert.equal(inspect(0).scenarios[0].status, 'pass');
+  writeFileSync(join(root, output), '{}');
+  assert.match(inspect(1).issues[0], /changed Node test report/);
+
+  for (const [pattern, names, issue] of [
+    ['^missing$', ['required first'], /did not pass exactly once/],
+    ['^missing$', ['test.mjs'], /did not pass exactly once/],
+    ['^required first$', ['required first', 'required second'], /did not pass exactly once/],
+    ['^duplicate$', ['duplicate'], /did not pass exactly once/],
+    ['^skippable$', ['skippable'], /unsuccessful or incomplete Node test report/],
+    ['^unfinished$', ['unfinished'], /unsuccessful or incomplete Node test report/],
+    ['not a test', ['not a test'], /did not pass exactly once/],
+  ]) {
+    observe(pattern, names);
+    const result = inspect(1);
+    assert.equal(result.scenarios[0].status, 'unverified');
+    assert.match(result.issues[0], issue);
+  }
+});
+
 test('REQ-INIT-005/009: 無関係変更は再利用、関連入力・command・共通config・lockはstale', (t) => {
   const { root, manifest, check, saveManifest } = fixture(t);
   writeFileSync(join(root, 'unrelated.md'), 'new notes');
@@ -330,6 +509,55 @@ syncBuiltinESMExports();
     writeFileSync(join(root, 'test.mjs'), '// SDD-TEST: TEST-X-01\n// SDD-TEST: TEST-X-01\n');
     bind();
     assert.equal(check().ok, false);
+  });
+
+  // SDD-TEST: TEST-HARD-BDD-TRACE
+  // BDD-TEST: SCN-BDD-001 TEST-HARD-BDD-TRACE
+  // BDD-TEST: SCN-BDD-002 TEST-HARD-BDD-TRACE
+  test('REQ-BDD-002: scenario trace accepts matching REQ/SCN/TEST links and rejects gaps or mismatches', (t) => {
+    const { root, contract, bind } = contractFixture(t);
+    const spec = [
+      '| REQ-X-01 | behavior | acceptance | test |',
+      '| SCN-X-01 | REQ-X-01 | Given a valid input | When the action runs | Then the result is visible |',
+    ].join('\n');
+    const testSource = '// SDD-TEST: TEST-X-01\n// BDD-TEST: SCN-X-01 TEST-X-01\n';
+    const check = () => checkContract(root, contract);
+    writeFileSync(join(root, 'spec.md'), spec);
+    writeFileSync(join(root, 'test.mjs'), testSource);
+    bind();
+    assert.equal(check().ok, true);
+
+    const rejected = (nextSpec, nextTests) => {
+      writeFileSync(join(root, 'spec.md'), nextSpec);
+      writeFileSync(join(root, 'test.mjs'), nextTests);
+      bind();
+      return check();
+    };
+    assert.equal(rejected(spec, '// SDD-TEST: TEST-X-01\n').ok, false, 'unmapped scenario');
+    assert.equal(rejected(spec, '// SDD-TEST: TEST-X-01\n// BDD-TEST: SCN-X-01 TEST-UNKNOWN\n').ok, false,
+      'unknown TEST');
+    assert.equal(rejected(`${spec}\n${spec.split('\n')[1]}`, testSource).ok, false, 'duplicate scenario');
+    assert.equal(rejected(spec, `${testSource}// BDD-TEST: SCN-X-01 TEST-X-01\n`).ok, false,
+      'duplicate scenario/TEST link');
+    assert.equal(rejected(`${spec}\n| SCN-X-02 | REQ-X-01 | Given | When | |`, testSource).ok, false,
+      'malformed scenario row');
+    assert.equal(rejected(spec, '// SDD-TEST: TEST-X-01\n// BDD-TEST: SCN-X-01\n').ok, false,
+      'malformed scenario marker');
+    const otherRequirement = [
+      '| REQ-X-01 | behavior | acceptance | test |',
+      '| REQ-X-02 | other behavior | acceptance | test |',
+      '| SCN-X-01 | REQ-X-01 | Given a valid input | When the action runs | Then the result is visible |',
+    ].join('\n');
+    contract.links.push({ req: 'REQ-X-02', test: 'TEST-X-02' });
+    const wrongTest = [
+      '// SDD-TEST: TEST-X-01',
+      '// SDD-TEST: TEST-X-02',
+      '// BDD-TEST: SCN-X-01 TEST-X-02',
+    ].join('\n');
+    assert.equal(rejected(otherRequirement, wrongTest).ok, false, 'scenario TEST must link to its requirement');
+    assert.equal(rejected('| REQ-X-01 | behavior | acceptance | test |\n',
+      '// SDD-TEST: TEST-X-01\n// BDD-TEST: SCN-X-01 TEST-X-01\n').ok, false,
+    'scenario markers without a scenario definition');
   });
 
   // SDD-TEST: TEST-HARD-CHANGE

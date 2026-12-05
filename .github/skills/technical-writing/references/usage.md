@@ -1,7 +1,7 @@
 # Setup and examples / セットアップと利用例
 
 `write` uses only the host. `review` requires a local Python environment;
-neither npm installation nor `musubix init` installs Python packages or models.
+neither npm installation nor `musubix8 init` installs Python packages or models.
 Resolve `<skill-dir>` to the directory of the loaded Skill, not the current
 working directory. Use Python >=3.10; 3.12 is recommended. The declared versions
 are GiNZA 5.3.1, ja-ginza 5.3.0, spaCy 3.8.18 and markdown-it-py 4.0.0.

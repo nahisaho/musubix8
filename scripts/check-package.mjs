@@ -21,7 +21,7 @@ export function verifyArchiveEntries(listing, expected) {
 export function checkPackage(root, manifest, version) {
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
   assert.equal(pkg.version, version, 'package version differs from requested version');
-  assert.equal(pkg.name, 'musubix7', 'unexpected package identity');
+  assert.equal(pkg.name, 'musubix8', 'unexpected package identity');
   assert.notEqual(pkg.private, true, 'private gate still enabled');
   assert.equal(pkg.license, 'MIT', 'package license must be MIT');
   const packs = JSON.parse(readFileSync(manifest, 'utf8'));
@@ -29,9 +29,10 @@ export function checkPackage(root, manifest, version) {
   const [pack] = packs;
   assert.equal(pack.name, pkg.name, 'packed package identity differs');
   assert.equal(pack.version, version, 'packed version differs');
-  assert.equal(pack.filename, `musubix7-${version}.tgz`, 'unexpected tarball filename');
+  assert.equal(pack.filename, `${pkg.name}-${version}.tgz`, 'unexpected tarball filename');
   const archive = resolve(dirname(manifest), pack.filename);
-  const expected = ['LICENSE', 'README.md', 'README-ja.md', 'package.json', 'bin/musubix.mjs'];
+  const expected = ['LICENSE', 'README.md', 'README-ja.md', 'package.json', 'bin/musubix.mjs',
+    'docs/application-development-guide-ja.md'];
   const skills = ['sdd-tdd', 'existing-code-requirements', 'technical-writing'];
   const walk = (path) => {
     for (const name of readdirSync(resolve(root, path)).sort()) {

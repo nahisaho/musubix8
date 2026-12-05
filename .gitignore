@@ -30,6 +30,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 /musubix7-*.tgz
+/musubix8-*.tgz
 /*.tar.gz
 /*.zip
 /review-analysis.json

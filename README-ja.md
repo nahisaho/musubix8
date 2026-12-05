@@ -1,86 +1,39 @@
-# musubix7
+# musubix8
 
-**SDD/TDD、根拠付き要件整理、技術文書作成・日本語添削を支援するAgent Skills。**
-GitHub Copilot CLI と Claude Code で利用できます。どちらか一方のホストを選べます。
+**musubix8 は SDD・TDD・BDD を組み合わせ、要件・実装・利用者から見た振る舞いをつなぎます。**
 
 [English](README.md) | 日本語
 
-[変更履歴（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG-ja.md)
+## SDD・TDD・BDD による開発
 
-[実践記事：musubix7によるAI Codingガイド（Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — ショッピングサイトの複合料金・在庫・注文を実際に作り、要件定義からRed→Green、HTTP・ブラウザ確認、完了記録までを再現します。
+| 手法 | 目的 | musubix8 での進め方 |
+|---|---|---|
+| **SDD — 仕様駆動開発** | 実装前に「何を作るか」を決める | 機能ごとの唯一の仕様書に、EARS形の要件、受入条件、例・反例、安定したREQ IDを記します。 |
+| **TDD — テスト駆動開発** | 短いフィードバックループで要件を実装する | 意図したassertionの失敗（**Red**）を確認し、同じテストを通す（**Green**）最小実装を行い、振る舞いを保ってリファクタリングします。 |
+| **BDD — 振る舞い駆動開発** | 実装前に具体例で期待する振る舞いを確認する | **Given（前提）／When（操作）／Then（観測できる結果）** をシナリオにし、要件・テストへ結びます。可能な限り実際のUI・CLI・APIから実行します。 |
 
-[Orca Bot経由のアプリ開発手順（日本語、Gitソース）](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — 最初にBotのメリット・デメリットと選び方を説明し、ローカルタスクボードの依頼・SDD/TDD・受入・継続変更へ進みます。比較対象はBot workerが起動した別の直接Copilot CLI実行です。
+開発の流れは、**仕様 → 振る舞いの具体例 → TDDによる実装 → シナリオ実行と証跡の確認** です。
+たとえば「在庫が1点ある状態で、購入者が注文を確定すると、注文が確定して在庫が0点になる」というシナリオで、
+要件・実行可能な検査・観測する副作用を結びます。
+BDDは外側から受入を導き、TDDは内側の実装を支えます。どちらも仕様の代わりにはなりません。
 
-**0.1.8は`sdd-tdd`に任意の自走プロファイルとサブエージェント委譲手順を加えます（[#45](https://github.com/nahisaho/musubix7/issues/45)）。** registryの現在の状態は`npm view musubix7 dist-tags`で確認してください。このREADMEでは断定しません。
-詳細は下の0.1.8の節を参照してください。過去の版（0.1.7、0.1.6、0.1.5）も下に記録します。
+プロジェクト標準のテストランナーを使います。シナリオと対応検査は任意で、Gherkinや専用のBDDランナーは必須ではありません。
+シナリオIDの対応だけではテストの実行・成功を証明できません。
+任意の検証manifestで、対応するシナリオごとに成功・失敗・stale・未検証を表示できます。
+実行方法と証跡については [振る舞い検証ガイド](.github/skills/sdd-tdd/references/behavior.md) を参照してください。
 
-**0.1.8: 自走プロファイルとサブエージェント委譲（[#45](https://github.com/nahisaho/musubix7/issues/45)）。**
-0.1.7のarchiveと比べて、0.1.8は同梱ファイルとして`sdd-tdd/references/autonomy.md`を1つ加え
-（28 entriesから29 entriesへ。`musubix init`が両hostへコピーします）、`sdd-tdd`の`SKILL.md`・`references/hosts.md`、
-英日README、`package.json`を変更します。archiveのそれ以外は0.1.7と同じです。
-`docs/`と`examples/`はGit限定でarchiveに含みません。
-下の「自走プロファイルとサブエージェント委譲」の節を参照してください。
+GitHub Copilot CLI と Claude Code で利用できます。
+根拠付きの既存コード要件整理と、技術文書作成・日本語添削のスキルも含みます。
 
-**0.1.5の履歴記録: 2026-11-29T05:07:25.703Z UTC（日本時間14:07）にnpmへ公開されました。**
-`technical-writing`のwrite/review共通の日本語Markdown太字spacing規約と、
-英日リリース説明の更新を含みます。CLI、3つのSkill、optionalのOrca handoff、
-GiNZA helper、Windows修正は0.1.4に存在し、0.1.5で新規追加した機能ではありません。
-公開済み0.1.5のarchive（58,445 bytes、27 entries、SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`）は
-準備済みarchiveとバイト単位で一致します。
-[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) は
-`04cc365e521f8b0af3eb625c99c45c26725c3583`を指します。0.1.5ではGitHub Releaseを作成していません。
-27ファイル配布はCLI、Skill全体、optional Python依存宣言・notice、英日README、
-MITライセンスを含みます。変更履歴・開発証跡・Python環境・モデルは同梱しません。
-その後の`main`のGit限定変更は0.1.5 archiveに含みません。
-
-**0.1.7: 任意のEARS形検査（[#42](https://github.com/nahisaho/musubix7/issues/42)）。**
-0.1.6のarchiveと比べて、0.1.7は同梱ファイルとして`sdd-tdd`のhelper`scripts/ears.mjs`を1つ加え
-（27 entriesから28 entriesへ。`musubix init`が両hostへコピーします）、`sdd-tdd`の`SKILL.md`・`references/helpers.md`・
-`references/interview.md`・`references/workflow.md`、英日README、`package.json`を変更します。
-archiveのそれ以外は0.1.6と同じです。`docs/`と`examples/`はGit限定でarchiveに含みません。
-`node <skill>/scripts/ears.mjs check [--strict] <spec.md>...`
-は任意の補助でgateではなく、既定のワークフローでは必須ではありません。指定されたファイルだけを読み、
-`REQ ID | EARS要件 | 受入条件と反例 | テスト`の各行の文の形だけを、5つのEARS型と複合形に照らして検査します
-（1応答・主語あり。曖昧語は警告で`--strict`では失敗）。この4列でない行（旧形式の表など）は合格でなく「skipped」と報告します。
-日本語の検査は`references/interview.md`の非規格の対応表現だけを根拠にした経験則です。
-通っても要件が完全・正しい・目的に適合するとは限らず、EARS規格のvalidatorではなく、仕様レビュー・受入条件・
-REQ→テスト対応・AI承認の代わりにもなりません。この検査はリポジトリのtestだけで実行しており、
-実際のCopilot/Claudeのhostセッションでは実行しておらず、GiNZAとOS matrixも再実行していません。
-[helperガイド](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査)を参照してください。
-
-**0.1.6の履歴記録（2026-11-29）: EARS書式の要件定義。** 0.1.6は2026-11-29T07:36:17.843Z UTC（日本時間16:36）にnpmへ公開されました。公開済みarchive
-（61,190 bytes、27 entries、SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）は、
-[GitHub Release v0.1.6](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)添付のarchive、および
-[`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6)
-（annotated tag、peeled commitは`1a4aa4fbc8fe3464e01a0deacaf515277fe9b4fb`）の同梱ファイルと一致します。
-0.1.6 archiveに同梱のREADME（0.1.6のnpmページの表示）は、公開前の文面
-（「Unreleased候補、`latest`は0.1.5」）を含みます。READMEはarchiveに含まれ、公開後は変更できないためです。
-0.1.6の内容は次のとおりでした。
-`sdd-tdd`は`.sdd/specs/<feature>.md`の要件を、1要件1REQ IDのEARS形（常時・イベント駆動・
-状態駆動・異常系・オプション、複合形）で書くよう案内し、表は
-`REQ ID | EARS要件 | 受入条件と反例 | テスト`にします。日本語の対応表現は案内であり、
-規格化された文法ではありません。EARSは要件文の書き方にすぎず、受入条件・反例・REQ→テスト対応は
-引き続き必要です。`existing-code-requirements`は現状の観測挙動をEARSで書けますが、観測事実・
-推定意図・未知・要求された将来状態は混同しません。0.1.6の変更はSkill文面のみで、EARS構文の機械検査は
-ありませんでした。EARSの形をしていても完全・正しいとは限りません。実際のホスト実行による検証はしておらず、
-real-host挙動・GiNZA・OS matrixは再実行していません。
-0.1.5のarchiveと比べて同梱ファイルで異なったのは、`sdd-tdd`の`SKILL.md`・
-`references/interview.md`・`references/workflow.md`、`existing-code-requirements`の`SKILL.md`、
-英日README、`package.json`だけです。Orca Botガイドと`examples/`はGit限定でarchiveに含みませんでした。
-
-musubix7は、要件の確認、仕様、計画、テスト、完了判断をつなぐ**プロセスハーネス**です。
-独自のモデルやエージェント実行基盤ではありません。コーディング、テスト実行、計画、承認操作は
-利用するホストCLIに委ねます。**どちらか片方のホストだけで利用できます。**
-
+[アプリケーション開発手順書](docs/application-development-guide-ja.md) ·
+[変更履歴（Gitソース）](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG-ja.md)
 
 ## Skillを選ぶ
 
 
 | Skill                                                                              | 使う場面                                                                                        |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md)                                       | ゼロからの開発、またはmusubix7で一度完成し、仕様・テスト・完了記録を持つ対象の変更単位SDD/TDD。明示対象はTypeScript/Node.js、Python、Rust。 |
+| [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md)                                       | ゼロからの開発、または仕様・テスト・完了記録を持つ対象の変更単位SDD/BDD/TDD。必要に応じてGiven/When/Thenの具体例を設け、プロジェクト標準runnerで実行します。明示対象はTypeScript/Node.js、Python、Rust。 |
 | [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) | 既存コードを限定読取し、根拠付きの要件定義書ドラフトを作成。既定はread-onlyの調査・文書化であり、対象source/test/configは変更しません。           |
 | [`technical-writing`](.github/skills/technical-writing/SKILL.md) | 限定した根拠からREADME・設計・APIガイドを作成し、ローカルGiNZAの根拠とhostの判断で技術的意味を保つ日本語添削案を提示。 |
 
@@ -109,49 +62,31 @@ AIの通常判断は「AI承認」と記し、人間承認を偽りません。�
 `main`のソースには既存の`bin/musubix.mjs`があります。registry packageは実行しません。
 
 ```sh
-git clone --branch main --single-branch https://github.com/nahisaho/musubix7.git ../musubix7-skills &&
-git -C ../musubix7-skills rev-parse HEAD &&
-node ../musubix7-skills/bin/musubix.mjs init
+git clone --branch main --single-branch https://github.com/nahisaho/musubix8.git ../musubix8-skills &&
+git -C ../musubix8-skills rev-parse HEAD &&
+node ../musubix8-skills/bin/musubix.mjs init
 ```
 
 取得先を変更する場合は3行すべてのパスを揃えてください。表示される導入元commitを控え、
-最後のコマンドも導入先rootで実行します。**Gitのmainには文書Skillと以下のsource向け説明があります。
-Git sourceとnpm公開は別であり、`docs/`や`examples/`などのGit限定変更はどのnpm archiveにも含まれません。
-公開済みarchiveは各release source tagと一致します（0.1.5は`v0.1.5`、0.1.6は`v0.1.6`）。
-そのsourceから導入する場合は、確認したsourceのローカルbin/musubix.mjsを使います。**
+最後のコマンドも導入先rootで実行します。Gitソースには、npmパッケージに同梱しない変更履歴と実例も含まれます。
 
 ### npm でインストールする方法(推奨)
 
-registryの現在の`latest`は`npm view musubix7 dist-tags`で確認してください。下の`@latest`はその版を選びます。
-過去の版の日付付き記録: 0.1.6は2026-11-29の07:36:17.843 UTC（日本時間16:36）に公開され、
-[`v0.1.6`のソースtag](https://github.com/nahisaho/musubix7/tree/v0.1.6)と
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)があります。
-そのregistry archiveはReleaseに添付したarchive（61,190 bytes、27 entries、SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`）と一致し、
-tag以降のGit文書変更はarchiveに含まれません。
-過去の版の[npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)
-（2026-11-29の05:07:25.703 UTC公開、tag
-[`v0.1.5`](https://github.com/nahisaho/musubix7/tree/v0.1.5)は`04cc365`、27 entries、SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`、GitHub Releaseなし）も
-引き続き取得できます。
-旧0.1.0/0.1.1は不完全な配布版のため、この導入には使わないでください。
+registryの現在の`latest`は`npm view musubix8 dist-tags`で確認してください。下の`@latest`はその版を選びます。
 
-公開済みのSkillを使う場合は、導入先プロジェクトrootで実行します。
+registryで公開版を確認できたら、導入先プロジェクトrootで実行します。
 
 ```sh
-npm install musubix7@latest && npx musubix init
+npm install musubix8@latest && npx --no musubix8 init
 ```
 
 この手順はnpm packageを導入するもので、現在のGitの`main`を取得するものではありません。
-source限定の説明を使う前に、導入した内容を確認してください。
-package名は`musubix7`、bin名は`musubix`です。`@latest`は数値版を指定せずnpmの最新版を選びます。
-`&&`でinstall失敗時に`npx`が実行されないようにしています。
-導入したpackageにローカルの`musubix`実行ファイルが必要です。実行ファイルがない状態で
-`npx`を実行したり、無関係な同名packageを代用として取得したりしないでください。
+package名・実行コマンドはともに`musubix8`です。継承元のpackage `musubix7`、コマンド `musubix` とは区別します。
+`&&`でinstall失敗時に先へ進まず、`npx --no`で追加のパッケージ導入を拒否します。
 
 ### 配置先と安全な再実行
 
-Gitの`main`の`musubix init`は**呼出cwd**へ3つすべてのSkillをコピーします。ホスト選択optionはありません。
+`musubix8 init`は**呼出cwd**へ3つすべてのSkillをコピーします。ホスト選択optionはありません。
 
 
 | Skill                        | Copilot CLI                                  | Claude Code                                  |
@@ -186,7 +121,7 @@ Claudeの相対リンク方式や更新preview→確認→applyは
 `sdd-tdd`を明示し、最初の小さな機能から始めます。
 
 1. 目的・成功条件・対象外を確認し、判断に影響する不明点だけを解決します。
-2. `.sdd/specs/<feature>.md`に唯一の仕様として、EARS形の要件（0.1.6以降）、受入条件、例・反例、安定REQ IDとテスト対応を記します。
+2. `.sdd/specs/<feature>.md`に唯一の仕様として、EARS形の要件、受入条件、例・反例、安定REQ IDとテスト対応を記します。利用者視点の具体例が有効なら、REQ IDとテストに結んだGiven/When/Thenシナリオも加えます。
 3. ホストの計画機能で依存・完了条件を整理し、プロジェクト標準runnerで意味あるassertionの**Red**を実行します。
 4. **同じテスト**を最小実装で**Green**にし、必要ならrefactorと影響する回帰を行います。
 5. 仕様・実装・テストを照合し、必要な検証・証拠・レビューを揃えてDoneを記録します。失敗・skip・未実施は成功にしません。
@@ -202,8 +137,10 @@ sdd-tddを使い、このrootでTypeScriptの割引計算をゼロから作っ�
 ```
 
 環境・import・compilerの失敗やskipはTDDのRedではありません。
+[任意のEARS形検査](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査)は要件文の形だけを確認し、要件レビューの代わりにはなりません。
 詳細は[ワークフロー](.github/skills/sdd-tdd/references/workflow.md)と
-[検証](.github/skills/sdd-tdd/references/verification.md)を参照してください。
+[検証](.github/skills/sdd-tdd/references/verification.md)を参照してください。実利用経路のシナリオ実行、証跡、cleanup、feature map保守は
+[behaviorガイド](.github/skills/sdd-tdd/references/behavior.md)を参照してください。
 
 ## 既存コードから要件を整理し、機能を追加する
 
@@ -223,7 +160,7 @@ existing-code-requirementsを使い、このrootの既存割引機能から要�
 
 例のパスは自分のプロジェクトに置き換えてください。ドラフト後は意図・矛盾を解決し、
 不足する要件と実testsを補い、必要なテストを**実行**して検証gapを明示します。
-musubix7で仕様・テスト・Doneが揃った完成baselineを**実際に確立してから**、変更単位SDD/TDDへ進みます。
+musubix7またはmusubix8で仕様・テスト・Doneが揃った完成baselineを**実際に確立してから**、変更単位SDD/TDDへ進みます。
 baselineが不足する間は先に補うか、未完として残してください。ドラフトだけで完成済みgateは通りません。
 その後の依頼例：
 
@@ -294,7 +231,7 @@ inline code/link/image/HTMLを含む段落は自然文部分も保守的に除�
 委譲手順は、範囲を限った作業をホスト標準のサブエージェントに任せます。
 サブエージェントは承認・公開・所有者への質問を行わず、親が報告を自分で検証します。
 ループとサブエージェントはホスト（Copilot CLIやClaude Codeなど）が提供し、
-musubix7はdaemon・scheduler・監視を追加しません。Orcaは必須ではありません。
+musubix8はdaemon・scheduler・監視を追加しません。Orcaは必須ではありません。
 
 ## 任意のOrca Bots向けhandoff
 
@@ -302,7 +239,7 @@ Orca Botsから委譲する作業には、`sdd-tdd`の
 [任意のhandoff・完了受入プロファイル](.github/skills/sdd-tdd/references/orca-handoff.md)
 （日本語の詳細ガイド）を使えます。これは**SDD/TDDハーネスの文書上の拡張**であり、
 Botsのplugin・installer・runtimeではありません。確認済みの識別と参照を担当者が埋める
-薄いhandoff envelopeと完了receiptを定めます。musubix7が自動生成・送信・実行するものではありません。
+薄いhandoff envelopeと完了receiptを定めます。musubix8が自動生成・送信・実行するものではありません。
 **Orcaは任意であり、GitHub Copilot CLIまたはClaude Codeだけで利用できます。**
 
 ### セットアップと発見
@@ -311,7 +248,7 @@ Botsのplugin・installer・runtimeではありません。確認済みの識別
 プロファイルは`sdd-tdd`の一部であり、Copilotでは
 `.github/skills/sdd-tdd/references/orca-handoff.md`、Claudeでは
 `.claude/skills/sdd-tdd/references/orca-handoff.md`に配置されます。
-musubix7専用のBots installerはありません。導入元commit/versionと配置内容を確認し、
+musubix8専用のBots installerはありません。導入元commit/versionと配置内容を確認し、
 hostに`sdd-tdd`とこのreferenceの読取を明示依頼してください。
 配置・発見は実行の証明ではありません。プロファイルは`sdd-tdd`の同梱ファイルです。
 ある版の内容は、その版を導入して配置されたファイルで確認してください。
@@ -327,7 +264,7 @@ ORCA skills get orchestration --json
 ```
 
 Bot作成、サービス接続・認証、worker起動、message routing、通知配達は
-**Orcaと選択したhostの責務**であり、`musubix init`は行いません。
+**Orcaと選択したhostの責務**であり、`musubix8 init`は行いません。
 利用可否はそれぞれの版と権限に依存します。このSkillはownerの認証情報や接続先accountへの
 アクセスを付与せず、特定model・tier・実行mode・permission設定を必須にしません。
 
@@ -383,9 +320,8 @@ hash整合だけでは実行申告の真実性や要件網羅を証明できま�
 | 配置の実証        | 従来のローカルtarball導入はLinux / Node.js 24で確認。Node.js 22の下限や全OSでの実証ではありません。                                                       |
 | 従来のSDD/TDD実証 | LinuxのCopilotとClaude Codeで発見・読込・新規/継続変更の実assertion Red→同一test Greenを確認した記録があります。最新版の全native triggerを再実証したものではありません。        |
 | ECRの実証       | Copilot ACPで明示読取・手動適用による文書化、明示refactor、baseline失敗時の停止。最新版のnative自動trigger・Claude・全OS実行は未実証です。                              |
-| 文書Skillの根拠 | 従来のLinux焦点test、隔離した実GiNZA/model、両host配置は[0.1.3準備時の記録](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md)を参照。実modelの根拠は不変のhelper・依存宣言に対して再利用し、0.1.5で再実行したものではありません。native自動triggerや全host/model/OS実証ではありません。 |
-| Windows修正 | 所有者が`83003da`のnative Windows受入で55件成功・失敗0件・symlink能力別skip 7件を確認し、[#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370)・[#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402)は完了。過去の根拠であり、0.1.5候補のnative実行や全hostワークフロー・WindowsでのGiNZA/model実証ではありません。 |
-| 将来の確認        | より広いmacOS/native Windowsのhostワークフロー受入は[既存の追跡先 #15](https://github.com/nahisaho/musubix7/issues/15)でpending。WSL専用実機も未実証であり、今回の必須gateに追加しません。 |
+| 文書Skillの根拠 | [Linuxでの検証記録](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md)には、対象を絞ったテスト、ローカルのGiNZAモデル実行、両ホスト向けの配置確認が含まれます。全ホスト・全OSでの実証ではありません。 |
+| OS別の確認範囲 | macOS・ネイティブWindowsでのワークフロー全体、WindowsでのGiNZA、WSLでの専用検証は未実施です。 |
 
 
 履歴と詳しい限界：
@@ -398,7 +334,7 @@ hash整合だけでは実行申告の真実性や要件網羅を証明できま�
 
 ## ライセンス
 
-musubix7のコード・Skill・文書・例は、別途表示のあるものを除き[MIT License](LICENSE)です。
+musubix8のコード・Skill・文書・例は、別途表示のあるものを除き[MIT License](LICENSE)です。
 Skillディレクトリ全体と同梱`LICENSE`をコピーし、コピー・改変・再配布時には著作権表示と許諾表示を保持してください。
 `init`も各Skillへ表示を配置し、導入先プロジェクトのライセンスは変更しません。
 依存・第三者由来のものはそれぞれの条件に従います。

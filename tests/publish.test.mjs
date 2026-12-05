@@ -9,6 +9,7 @@ import { checkPackage, verifyArchiveEntries } from '../scripts/check-package.mjs
 import { npmSync } from './helpers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const workflowPath = join(root, '.github/workflows/npm-release-check.yml');
 
 function sourceScript(workflow) {
   workflow = workflow.replace(/\r\n/g, '\n');
@@ -23,7 +24,7 @@ function sourceScript(workflow) {
 }
 
 test('workflow source extraction accepts LF/CRLF and rejects missing verification blocks', () => {
-  const workflow = readFileSync(join(root, '.github/workflows/npm-publish.yml'), 'utf8');
+  const workflow = readFileSync(workflowPath, 'utf8');
   const expected = sourceScript(workflow.replace(/\r?\n/g, '\n'));
   assert.ok(expected.trim().length > 0);
   for (const ending of ['\n', '\r\n']) {
@@ -32,6 +33,13 @@ test('workflow source extraction accepts LF/CRLF and rejects missing verificatio
     assert.throws(() => sourceScript(input.replace('Confirm source commit', 'Missing step')), /shell block/);
     assert.throws(() => sourceScript(input.replaceAll('inputs.commit', 'inputs.other')), /ref:/);
   }
+});
+
+test('release workflow verifies the archive without npm publishing or credentials', () => {
+  const workflow = readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /npm pack --ignore-scripts/);
+  assert.match(workflow, /node scripts\/check-package\.mjs/);
+  assert.doesNotMatch(workflow, /\bnpm\s+publish\b|NODE_AUTH_TOKEN|NPM_TOKEN/);
 });
 
 // SDD-TEST: TEST-WIN-LISTING
@@ -59,7 +67,7 @@ test('npm launch errors are reported explicitly instead of a null exit status', 
 
 // SDD-TEST: TEST-PUB-SOURCE
 test('workflow checks out the approved source and rejects mismatched or unrelated commits', () => {
-  const workflow = readFileSync(join(root, '.github/workflows/npm-publish.yml'), 'utf8');
+  const workflow = readFileSync(workflowPath, 'utf8');
   const script = sourceScript(workflow);
   const temp = mkdtempSync(join(tmpdir(), 'musubix7-source-'));
   try {
@@ -105,7 +113,9 @@ test('publish guard accepts exactly the verified tarball and rejects version, co
   const packed = join(temp, 'packed');
   const extracted = join(temp, 'extracted');
   for (const dir of [source, packed, extracted]) mkdirSync(dir);
-  for (const path of ['package.json', 'README.md', 'README-ja.md', 'LICENSE', 'bin', '.github/skills']) {
+  mkdirSync(join(source, 'docs'));
+  const guide = 'docs/application-development-guide-ja.md';
+  for (const path of ['package.json', 'README.md', 'README-ja.md', 'LICENSE', 'bin', '.github/skills', guide]) {
     cpSync(join(root, path), join(source, path), { recursive: true });
   }
   const command = (name, args, cwd = source) => {
@@ -125,13 +135,14 @@ test('publish guard accepts exactly the verified tarball and rejects version, co
   const archive = join(packed, pack.filename);
   const original = readFileSync(archive);
   assert.equal(checkPackage(source, manifest, pack.version), archive);
-  const packedFiles = new Set(pack.files.map((entry) => entry.path));
-  for (const file of ['README.md', 'README-ja.md']) {
-    assert.ok(packedFiles.has(file), `${file} must ship with the package`);
+  const packedFiles = new Set(pack.files.map((entry) => resolve(source, entry.path)));
+  for (const file of ['README.md', 'README-ja.md', guide]) {
+    assert.ok(packedFiles.has(resolve(source, file)), `${file} must ship with the package`);
     const text = readFileSync(join(source, file), 'utf8');
     for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
       if (!/^(?:https?:|#)/.test(match[1])) {
-        assert.ok(packedFiles.has(match[1].split('#')[0]), `${file} links outside package: ${match[1]}`);
+        const path = resolve(source, dirname(file), match[1].split('#')[0]);
+        assert.ok(packedFiles.has(path), `${file} links outside package: ${match[1]}`);
       }
     }
   }

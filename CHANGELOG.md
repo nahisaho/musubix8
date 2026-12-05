@@ -2,11 +2,20 @@
 
 English | [日本語](CHANGELOG-ja.md)
 
-Selected release history. Published dates below are **UTC**, from
+## musubix8 0.1.0
+
+- First musubix8 release, based on musubix7 0.1.8. The npm package is `musubix8`, and `musubix8 init` installs the three Skills for Copilot CLI and Claude Code.
+- Keeps the EARS requirements and Red → Green TDD workflow, and adds optional Given/When/Then scenarios with `REQ → SCN → TEST` traceability and guidance for verifying real UI, API, and CLI behavior.
+- Adds per-scenario evidence states and checks that executed results match the current scenario mapping. Old scenario results without the required bindings must be rerun. An optional Node test reporter verifies that named test cases actually passed.
+- Ships the [Japanese application development guide](docs/application-development-guide-ja.md). GitHub Actions verifies release sources and archives only; npm publishing is manual.
+
+## Inherited musubix7 history
+
+The versions below belong to musubix7. Published dates are **UTC**, from
 [npm publication records](https://registry.npmjs.org/musubix7) and the linked
 GitHub Release, not commit dates.
 
-## 0.1.8 - 2026-11-29
+### 0.1.8 - 2026-11-29
 
 Owner requests [#45](https://github.com/nahisaho/musubix7/issues/45) and
 [#46](https://github.com/nahisaho/musubix7/issues/46).
@@ -31,7 +40,7 @@ Owner requests [#45](https://github.com/nahisaho/musubix7/issues/45) and
 - Not done: real-host (Copilot/Claude) runs of the autonomy profile or sub-agent delegation,
   a full autonomous end-to-end run, Node 22 run, OS matrix, GiNZA rerun.
 
-## 0.1.7 - 2026-11-29 (published on npm; tag and GitHub Release created)
+### 0.1.7 - 2026-11-29 (published on npm; tag and GitHub Release created)
 
 Owner requests [#42](https://github.com/nahisaho/musubix7/issues/42),
 [#43](https://github.com/nahisaho/musubix7/issues/43) and
@@ -64,7 +73,7 @@ attached to the Release and the shipped files at the tag (all 28 entries compare
   `634cfa542e7ad6da626c82161ba75c7dfaa81d0825de2b9c6f54da6681930f10`. Git-only changes (`docs/`, `examples/`, tests, changelogs) are not in the archive.
 - Not done: real-host (Copilot/Claude) runs of the EARS check, Node 22 run, OS matrix, GiNZA rerun.
 
-## 0.1.6 - 2026-11-29 (tag, GitHub Release and npm published)
+### 0.1.6 - 2026-11-29 (tag, GitHub Release and npm published)
 
 Owner requests [#37](https://github.com/nahisaho/musubix7/issues/37),
 [#38](https://github.com/nahisaho/musubix7/issues/38),
@@ -101,7 +110,7 @@ README inside the published archive (the npm package page) is the pre-publicatio
   `SKILL.md`; `README.md`; `README-ja.md`; `package.json`. Git-only changes since 0.1.5
   (`docs/` guides, `examples/`) are not in the archive; the allowlist stays 27 entries.
 
-## [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
+### [0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5) - 2026-11-29
 
 Published to npm at **05:07:25.703Z UTC** (**14:07 JST**) for
 [#36](https://github.com/nahisaho/musubix7/issues/36). Verified with `npm view`:
@@ -122,7 +131,7 @@ prepared archive byte for byte. The
   AI coding guide and shopping-site example. They are not bundled in npm;
   the READMEs link to the guide on GitHub.
 
-## [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
+### [0.1.4](https://www.npmjs.com/package/musubix7/v/0.1.4) - 2026-11-28
 
 Manually published by the owner to npm at **04:56:12.148Z** (**13:56:12.148 JST**).
 As checked on **2026-11-28**, npm `latest` is **0.1.4**.
@@ -142,7 +151,7 @@ As checked on **2026-11-28**, npm `latest` is **0.1.4**.
   No separate GitHub Release exists for this tag. The archive retains preparation-time
   README wording; this publication-state documentation follow-up is not part of that archive.
 
-## [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
+### [0.1.3](https://www.npmjs.com/package/musubix7/v/0.1.3) - 2026-11-27
 
 Published to npm at **00:51:35.173Z** (**09:51:35.173 JST**).
 At the **2026-11-28** status check before 0.1.4 publication, npm `latest` was **0.1.3**, and the
@@ -174,7 +183,7 @@ the published archive's equivalence to current source has not been verified.
   coverage. Broader acceptance remains open in
   [#15](https://github.com/nahisaho/musubix7/issues/15).
 
-## [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
+### [0.1.2](https://github.com/nahisaho/musubix7/releases/tag/v0.1.2) - 2026-11-26
 
 - Corrected, verified **21-file** distribution, published by the owner:
   `musubix init`, `sdd-tdd`, `existing-code-requirements`, MIT notices and
@@ -184,7 +193,7 @@ the published archive's equivalence to current source has not been verified.
   **23:44:00Z**; the GitHub Release at **23:49:02Z**
   (both **2026-11-27 JST**).
 
-## 0.1.1 / 0.1.0 - 2026-11-26
+### 0.1.1 / 0.1.0 - 2026-11-26
 
 - npm publication times: [0.1.1](https://www.npmjs.com/package/musubix7/v/0.1.1)
   at **22:45:42Z**; [0.1.0](https://www.npmjs.com/package/musubix7/v/0.1.0)

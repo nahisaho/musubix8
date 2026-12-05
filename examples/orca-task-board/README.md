@@ -1,6 +1,6 @@
 # ローカルタスクボード
 
-[Orca Bot経由の日本語開発手順書](../../docs/orca-bot-app-development-guide-ja.md)の実行可能な教材です。
+[musubix7 の Orca Bot経由の日本語開発手順書](https://github.com/nahisaho/musubix7/blob/v0.1.8/docs/orca-bot-app-development-guide-ja.md)の実行可能な教材です。
 Botから委譲されたworkerが新規開発した実装を収録しています。
 既存アプリのコピーではなく、Node標準機能だけで作りました。
 musubix7は開発手順のSkillとして使い、アプリのruntimeには使いません。

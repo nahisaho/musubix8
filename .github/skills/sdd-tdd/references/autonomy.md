@@ -57,7 +57,7 @@
 | Copilot CLI | 主エージェントがサブエージェントへ委譲する（標準と custom agent）。定義は `.github/agents/<name>.agent.md` または `~/.copilot/agents/`。frontmatter は `name`、`description`、`tools`。各サブエージェントは別コンテキストで動き、結果を親に返す。`/agent` で選択、または「<name> agent を使う」と指示する |
 | Claude Code（公式情報のみ・実セッション未検証） | subagent を委譲する。定義は `.claude/agents/<name>.md` または `~/.claude/agents/`。frontmatter は `name`、`description`、`tools`。別コンテキストで動き、要約を返す |
 
-以下は利用者がコピーしてよい例で、musubix7 は配置しない。読取専用レビュー担当の最小例。
+以下は利用者がコピーしてよい例で、musubix8 は配置しない。読取専用レビュー担当の最小例。
 
 Copilot CLI（`.github/agents/sdd-reviewer.agent.md`）:
 

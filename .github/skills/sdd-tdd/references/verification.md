@@ -40,21 +40,37 @@ Node.js 22 以上が必要。`<skill>` は読み込まれたスキルディレ�
   history/<check>-<UUID>-previous.json / -incoming.json # 監査専用
 ```
 
-manifest は次の形。ID は英数字から始まる英数字・`_`・`-` の80文字以内。使用 OS でファイル名として利用できる名前を選ぶ。feature の必須 check を勝手に省かない。通常 check はこの manifest、各 current、宣言されたファイル入力だけを読み、history の列挙・読込み・hash 検証はしない。対象を test 単位にするなら独立した check ID を定義する。
+manifest は次の形。ID は英数字から始まる英数字・`_`・`-` の80文字以内。使用 OS でファイル名として利用できる名前を選ぶ。feature の必須 check を勝手に省かない。通常 check はこの manifest、各 current、宣言されたファイル入力を読む。必須テスト名を宣言した check では追加でレポートを読むが、history の走査や過去の成功への fallback はしない。対象を test 単位にするなら独立した check ID を定義する。
 
 ```json
 {
-  "checks": [{"id":"unit", "command":"node --test test.mjs",
-    "inputs":[".sdd/specs/feature.md","src.mjs","test.mjs","package.json","package-lock.json"]}]
+  "checks": [{"id":"scenario","command":"node --test test.mjs",
+    "inputs":[".sdd/specs/feature.md","src.mjs","test.mjs","package.json","package-lock.json"]}],
+  "scenarios": [{"id":"SCN-CART-01","checks":["scenario"]}]
 }
 ```
+
+`scenarios` is optional and additive. When present, each entry maps one stable `SCN-...` ID to one or more check IDs from `checks`; duplicate IDs, empty mappings, or unknown check references are rejected. Declare the scenarios required for this verification scope, and keep their relationship to the canonical specification synchronized with the opt-in `contract.mjs check`. Each check should represent the actual native command and declared inputs used to exercise that scenario; multiple scenarios may reuse a check when one run genuinely covers them.
+
+On each executed result, record the scenario IDs actually verified by that check as a `scenarios` array (for the example above, `"scenarios":["SCN-CART-01"]` on the `scenario` result). The helper requires exactly the set of scenario IDs linked to that check, in any order. If a link is added, removed, or reassigned, rerun the affected checks before recording their new scope; do not copy the new IDs onto old results. If a check no longer covers any declared scenarios, omit its result's `scenarios` or record `[]` after rerunning it. Pre-existing executed results missing a required binding are stale and must be rerun. Checks in manifests without `scenarios` are unaffected by this binding.
+
+The check reports per-scenario status in JSON and text output:
+
+| Status | Meaning |
+|---|---|
+| `pass` | Every linked current check passed with matching commands, input hashes, scenario bindings, and any required native test report. |
+| `fail` | At least one linked check executed and failed. |
+| `stale` | A linked command, declared input, or scenario binding no longer matches the recorded result. |
+| `unverified` | No current result exists, an update is pending, execution was incomplete/skipped, or required test names cannot be verified. A pre-execution result with `status:"incomplete"` and `executed:false` needs no command, hashes, scenario binding, or native report. |
+
+Any scenario other than `pass` makes the overall check incomplete. If linked checks have mixed results, `stale` takes precedence over `fail`, then `unverified`; inspect the individual check issues before rerunning. The helper does not discover scenarios from specs, infer that a command truly covers a scenario, or verify the truth of logs and side effects.
 
 ### 更新手順（native command は担当者が実行）
 1. 仕様、実装、テスト、共通設定、依存 lock 等のすべての関連入力を宣言する。ファイルのみ、ルート外・重複は不可。新規・削除・動的な入力、command、ツール・環境の変更時は宣言や範囲を見直す。自動依存解析ではない。
 2. **実行前に** `{"id":"unit","status":"incomplete","executed":false}` を例えば `pending-result.json` に用意し、`node <skill>/scripts/evidence.mjs record .sdd/verification/<feature>/manifest.json unit pending-result.json` を成功させる。失敗したら実行を始めない。これにより前回成功のまま新しい実行が中断するのを防ぐ。
 3. `node <skill>/scripts/evidence.mjs snapshot <宣言した全入力>...` を実行し保存する。宣言通りの native command を実行し出力・exit・skip を確認。実行後の snapshot が一致することも確認する。変化したら再実行。結果の `inputs` に snapshot を入れる。
 4. 完全な結果を例えば `result.json` に用意し、同じ `record ... unit result.json` で保存する。成功時のみ下記の pass/true/0/0 を記録し、失敗・未完了・skip は偽らず現在結果にする。実行日時・環境・出力の参照を追加情報として残す（helper はそれらを判定しない）。
-5. `node <skill>/scripts/evidence.mjs check .sdd/verification/<feature>/manifest.json` は現在の入力 hash、正確な command、id、status/実行/exit/skip を照合する。整合時 `PASS` / exit 0、それ以外 `INCOMPLETE` / exit 1。`--json` で `ok/issues/io` を出す。`io.files/bytes` は helper が内容を読めた manifest/current/入力ファイルの回数・Buffer byte数であり、OS の物理ディスク I/O や process/module 読込、metadata 操作は含まない。
+5. `node <skill>/scripts/evidence.mjs check .sdd/verification/<feature>/manifest.json` は現在の入力 hash、正確な command、id、status/実行/exit/skip と、宣言された場合はシナリオ範囲・テスト名を照合する。整合時 `PASS` / exit 0、それ以外 `INCOMPLETE` / exit 1。`--json` で `ok/issues/io` を出し、scenario宣言があれば `scenarios` に各状態も含める。`io.files/bytes` は helper が読んだ manifest/current/入力/必須テストレポートの回数・Buffer byte数であり、OS の物理ディスク I/O や process/module 読込、metadata 操作は含まない。
 
 ```json
 {"id":"unit","command":"node --test test.mjs","status":"pass","executed":true,
@@ -64,6 +80,21 @@ manifest は次の形。ID は英数字から始まる英数字・`_`・`-` の8
 `record` は native command を実行しない。check 別に marker を `wx` で作成し、既存 current の生 bytes を previous、新しい結果を incoming として UUID 付き別ファイルへ保存し、current を書き換えて marker を解除する。重複する previous は意図的に残す（履歴走査・重複排除はしない）。保存・JSON parse・書込が失敗すると marker が残り、旧 current が成功でも gate は拒否する。history が欠けても current からの自動再構築・過去成功への fallback はしない。current 自体が missing/corrupt の場合も拒否する。
 
 更新と検査は順番に、同じ check への writer は一つにする。marker のある間の別 writer は拒否するが、複数 writer の実行全体や並行 gate の snapshot isolation、fsync/電源断に対する永続性は保証しない。中断 marker を自動削除しない。担当者が自分の writer の終了と current/history を確認し、必要な生ファイルを監査用に保全してから**その check の marker だけ**解除し、未完了の `record` から再開する。共有環境の他 writer の marker を解除しない。
+
+### Node.js で選択したテスト名を照合する（任意）
+
+`node --test` は名前フィルターに一致するテストが0件でも、テストファイル自体を成功として exit 0 で終わることがある。対象名を必須にするには check に `"nodeTests":["order is confirmed"]` のように重複のない実テスト名を追加する。シナリオ ID、suite 名、正規表現ではなく、`test()` に渡した正確な名前を指定する。
+
+最新パッチの Node.js 22 または 24 で、標準のプロセス分離を使う。次の実行例を manifest の `command` と一致させ、reporter ファイルも `inputs` に含める。レポート出力ディレクトリは先に作成し、再実行前に未完了を記録して、その実行専用のパスへ出力する。
+
+```sh
+node --test --test-name-pattern='^order is confirmed$' \
+  --test-reporter=spec --test-reporter-destination=stdout \
+  --test-reporter=./.github/skills/sdd-tdd/scripts/node-test-report.mjs \
+  --test-reporter-destination=.sdd/verification/cart/order-report.json test.mjs
+```
+
+成功結果に `"nodeReport":{"path":".sdd/verification/cart/order-report.json","sha256":"<レポートのSHA-256>"}` を追加する。hash は `evidence.mjs snapshot .sdd/verification/cart/order-report.json` で取得し、レポート自体は実行前の `inputs` には加えない。helper はレポートを読み、hash、完了・成功、skip/todoなし、各必須名の実テストが1件ずつ成功したことを確認する。別名の追加成功は許容するが、同じ必須名が複数あれば拒否する。レポートは改ざん防止や同名テストの意味的同一性を保証しない。`nodeTests` がない check（ブラウザー、CLI、他言語の runner 等）にはこのレポートは不要。
 
 ### 全履歴監査は別の明示操作
 

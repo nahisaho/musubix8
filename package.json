@@ -1,24 +1,25 @@
 {
-  "name": "musubix7",
-  "version": "0.1.8",
-  "description": "Small SDD/TDD, requirements and technical writing Agent Skills",
+  "name": "musubix8",
+  "version": "0.1.0",
+  "description": "Agent Skills for SDD, TDD, BDD, requirements extraction and technical writing",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nahisaho/musubix7.git"
+    "url": "git+https://github.com/nahisaho/musubix8.git"
   },
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "musubix": "bin/musubix.mjs"
+    "musubix8": "bin/musubix.mjs"
   },
   "files": [
     "bin/musubix.mjs",
     ".github/skills/sdd-tdd/",
     ".github/skills/existing-code-requirements/",
     ".github/skills/technical-writing/",
+    "docs/application-development-guide-ja.md",
     "README.md",
     "README-ja.md",
     "LICENSE"

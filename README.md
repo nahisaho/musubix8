@@ -1,94 +1,38 @@
-# musubix7
+# musubix8
 
-**Agent Skills for SDD/TDD, evidence-backed requirements, and technical writing with Japanese review.**
-Works with GitHub Copilot CLI and Claude Code. Choose either host.
+**musubix8 combines SDD, TDD, and BDD to connect requirements, implementation, and observable behavior.**
 
 English | [日本語](README-ja.md)
 
-[Changelog (Git source)](https://github.com/nahisaho/musubix7/blob/main/CHANGELOG.md)
+## Development with SDD, TDD, and BDD
 
-[Hands-on AI coding guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/ai-coding-guide-ja.md) — Build a shopping site with compound pricing, inventory and orders, from requirements through Red/Green, HTTP/browser checks, and completion records.
+| Practice | Purpose | How musubix8 uses it |
+|---|---|---|
+| **SDD — Specification-Driven Development** | Decide what to build before implementing it. | Keep EARS-form requirements, acceptance criteria, examples, and stable REQ IDs in a single specification per feature. |
+| **TDD — Test-Driven Development** | Implement a requirement through a short feedback loop. | Observe an assertion fail for the intended reason (**Red**), make the same test pass (**Green**), then refactor while preserving behavior. |
+| **BDD — Behavior-Driven Development** | Clarify expected behavior through concrete examples before implementation. | Describe **Given** a context, **When** an action occurs, **Then** an observable outcome follows; connect scenarios to requirements and tests, and exercise the public UI, CLI, or API where practical. |
 
-[Orca Bot application development guide (Japanese, Git source)](https://github.com/nahisaho/musubix7/blob/main/docs/orca-bot-app-development-guide-ja.md) — Start with Bot advantages, disadvantages, and selection criteria, then develop a local task board through requests, specifications, TDD, acceptance, and a follow-up change. The comparison uses a separate direct Copilot CLI run launched by the Bot worker.
+The workflow is **specification → concrete behavior examples → TDD implementation → scenario execution and evidence**.
+For example, “Given one item in stock, when a customer confirms an order, then the order is confirmed and stock becomes zero”
+connects the requirement to both an executable check and its observable side effect.
+BDD guides acceptance from the outside; TDD supports implementation on the inside. Neither replaces the specification.
 
-**0.1.8 adds an optional autonomy profile and sub-agent delegation procedure for `sdd-tdd`
-([#45](https://github.com/nahisaho/musubix7/issues/45)).** For the current registry state, run
-`npm view musubix7 dist-tags`; this README does not assert it. See the 0.1.8 section below.
-Earlier releases (0.1.7, 0.1.6, 0.1.5) are recorded below.
+Use your project's existing test runner. Scenarios and traceability checks are optional;
+neither Gherkin nor a dedicated BDD runner is required. A matching scenario ID is not proof that its test ran or passed.
+An optional verification manifest can report each linked scenario as pass, fail, stale, or unverified.
+See the [behavior guide](.github/skills/sdd-tdd/references/behavior.md) for scenario execution and evidence.
 
-**0.1.8: autonomy profile and sub-agent delegation ([#45](https://github.com/nahisaho/musubix7/issues/45)).**
-Compared with the 0.1.7 archive, 0.1.8 adds one shipped file, `sdd-tdd/references/autonomy.md`
-(29 entries instead of 28; `musubix init` copies it to both hosts), and changes the `sdd-tdd`
-`SKILL.md` and `references/hosts.md`, both READMEs and `package.json`. Everything else in the
-archive is unchanged from 0.1.7. `docs/` and `examples/` are Git-only and not in the archive.
-See [Autonomy profile and sub-agent delegation](#autonomy-profile-and-sub-agent-delegation) below.
+GitHub Copilot CLI and Claude Code are supported hosts. The package also includes
+evidence-backed requirements extraction and technical writing with Japanese review.
 
-**Release 0.1.5 (historical record): published on npm on 2026-11-29T05:07:25.703Z UTC (14:07 JST).**
-It adds shared Japanese Markdown bold-spacing guidance for `technical-writing`
-write/review and updates bilingual release documentation. The CLI, three Skills,
-optional Orca handoff, GiNZA helper and Windows corrections already existed in 0.1.4;
-they are not new 0.1.5 features.
-The published 0.1.5 archive (58,445 bytes, 27 entries, SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`) matches the
-prepared archive byte for byte. The
-[`v0.1.5` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.5) points to
-`04cc365e521f8b0af3eb625c99c45c26725c3583`. No GitHub Release has been created.
-The 27-file distribution includes the CLI, complete Skills, optional Python
-requirements/notices, bilingual READMEs and MIT licenses. Changelogs, development
-evidence, Python environments and models are not bundled. Later Git-only changes on
-`main` are not in the 0.1.5 archive.
-
-**0.1.7: optional EARS form check ([#42](https://github.com/nahisaho/musubix7/issues/42)).**
-Compared with the 0.1.6 archive, 0.1.7 adds one shipped file, the `sdd-tdd` helper `scripts/ears.mjs`
-(28 entries instead of 27; `musubix init` copies it to both hosts), and changes the `sdd-tdd`
-`SKILL.md`, `references/helpers.md`, `references/interview.md` and `references/workflow.md`,
-both READMEs and `package.json`. Everything else in the archive is unchanged from 0.1.6.
-`docs/` and `examples/` are Git-only and not in the archive.
-`node <skill>/scripts/ears.mjs check [--strict] <spec.md>...`
-is an opt-in helper, not a gate and not required by the default workflow. It reads only the given files and checks only the sentence form of
-each `REQ ID | EARS requirement | acceptance condition and counterexample | test` row against the
-five EARS patterns and the combined form (one response, explicit subject; ambiguous words are warnings,
-failures with `--strict`). Rows that are not in that 4-column shape (such as old-format tables) are reported as skipped, not passed.
-The Japanese check relies only on the non-standard mapping in `references/interview.md`
-and is heuristic. Passing does not mean a requirement is complete, correct or fit for purpose; it is
-not an EARS standard validator and does not replace spec review, acceptance criteria, REQ-to-test
-mapping or AI approval. The check was run only with the repository's tests; it was not run in
-real Copilot or Claude host sessions, and the GiNZA and OS matrix were not rerun for it.
-See the [helper guide](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査).
-
-**0.1.6 (historical record, dated 2026-11-29): EARS-format requirements.** 0.1.6 was published on npm at
-2026-11-29T07:36:17.843Z UTC (16:36 JST). The published archive (61,190 bytes, 27 entries, SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`) is identical to the
-archive attached to the [GitHub Release v0.1.6](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6)
-and to the shipped files at the [`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6)
-(annotated tag; peeled commit `1a4aa4fbc8fe3464e01a0deacaf515277fe9b4fb`).
-The README bundled inside the 0.1.6 archive (shown on the npm page of 0.1.6) carries
-pre-publication wording ("Unreleased candidate, `latest` is 0.1.5"), because a README ships in
-its archive and cannot be changed after publication. The 0.1.6 content was: `sdd-tdd` guides writing each requirement in `.sdd/specs/<feature>.md`
-in EARS form (ubiquitous, event-driven, state-driven, unwanted-behaviour, optional-feature and
-combined patterns; Japanese phrasing is guidance, not a standardized grammar), one requirement
-per REQ ID, with the table `REQ ID | EARS requirement | acceptance condition and counterexample | test`.
-EARS only shapes the sentence; acceptance conditions, counterexamples and REQ-to-test mapping
-remain required. `existing-code-requirements` may describe current observed behaviour in EARS
-without merging facts, inferred intent, unknowns and requested future changes. The 0.1.6 change was
-Skill text only: 0.1.6 did not mechanically validate EARS syntax, and EARS-shaped does not mean
-complete or correct. It was not verified with real host runs; the real-host
-behaviour, GiNZA and OS matrix were not rerun.
-Compared with the 0.1.5 archive, only these shipped files differed: the `sdd-tdd` `SKILL.md`,
-`references/interview.md` and `references/workflow.md`, the `existing-code-requirements`
-`SKILL.md`, both READMEs and `package.json`. The Orca Bot guide and `examples/` are Git-only
-and were not in the archive.
-
-musubix7 is a **process harness** connecting requirements, specifications, planning,
-tests, and completion checks. It is not a model or an agent runtime. Your host CLI
-performs the coding, test execution, planning, and approval operations.
-**You only need one of the two hosts.**
+[Application development guide (Japanese)](docs/application-development-guide-ja.md) ·
+[Changelog (Git source)](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG.md)
 
 ## Choose a Skill
 
 | Skill | When to use it |
 |---|---|
-| [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md) | Development from scratch, or change-unit SDD/TDD for a project previously completed with musubix7, with specifications, tests, and Done records. Explicit targets are TypeScript/Node.js, Python, and Rust. |
+| [`sdd-tdd`](.github/skills/sdd-tdd/SKILL.md) | Development from scratch, or change-unit SDD/BDD/TDD for a completed project with specifications, tests, and Done records. Use concrete Given/When/Then scenarios where useful, with the project's native test runner. Explicit targets are TypeScript/Node.js, Python, and Rust. |
 | [`existing-code-requirements`](.github/skills/existing-code-requirements/SKILL.md) | Bounded reading of existing code to produce an evidence-backed requirements draft. Read-only investigation and documentation are the default: do not modify target source/test/config. |
 | [`technical-writing`](.github/skills/technical-writing/SKILL.md) | Write README, architecture/design or API guides from bounded sources; review Japanese with local GiNZA evidence and reasoned suggestions while preserving technical meaning. |
 
@@ -117,53 +61,35 @@ the checkout. The `main` source contains the existing `bin/musubix.mjs`
 entrypoint; it does not execute a registry package.
 
 ```sh
-git clone --branch main --single-branch https://github.com/nahisaho/musubix7.git ../musubix7-skills &&
-git -C ../musubix7-skills rev-parse HEAD &&
-node ../musubix7-skills/bin/musubix.mjs init
+git clone --branch main --single-branch https://github.com/nahisaho/musubix8.git ../musubix8-skills &&
+git -C ../musubix8-skills rev-parse HEAD &&
+node ../musubix8-skills/bin/musubix.mjs init
 ```
 
 If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
-**Git `main` contains the writing Skill and the source documentation below.
-Git source and npm publication are separate: Git-only changes on `main` (such as `docs/` and `examples/`)
-are not in any npm archive; published archives match their release source tags (0.1.5 matches `v0.1.5`, 0.1.6 matches `v0.1.6`). Use the checked source's local
-`bin/musubix.mjs` when installing from that source.**
+The Git checkout also includes the changelog and examples, which the npm package
+does not ship.
 
 ### Install with npm (recommended)
 
-Run `npm view musubix7 dist-tags` for the registry's current `latest`; `@latest` below resolves
-to it. Dated records of past releases: 0.1.6 was published on **2026-11-29 at 07:36:17.843 UTC**
-(**16:36 JST**) with its [`v0.1.6` source tag](https://github.com/nahisaho/musubix7/tree/v0.1.6) and
-[GitHub Release](https://github.com/nahisaho/musubix7/releases/tag/v0.1.6); that registry archive matches the
-archive attached to the Release (61,190 bytes, 27 entries, SHA256
-`ce9b263bd3a72df6c4d9a311137057a044dafa3fcb376a3294d9f048cce2a08d`).
-Git documentation after a tag is separate and not in the archive.
-The earlier release [npm 0.1.5](https://www.npmjs.com/package/musubix7/v/0.1.5)
-(published 2026-11-29 at 05:07:25.703 UTC, tag
-[`v0.1.5`](https://github.com/nahisaho/musubix7/tree/v0.1.5) at `04cc365`, 27 entries, SHA256
-`2569e5ee61ea8c64118195ca506652cb6101bd9931f9eb6a675a711e10d632b5`, no GitHub Release),
-remains available.
-Earlier 0.1.0/0.1.1 are incomplete distributions;
-do not use them for this installation.
+Run `npm view musubix8 dist-tags` for the registry's current `latest`; `@latest` below resolves
+to it.
 
-For the released Skills, run from the target project root:
+Once a release is available in the registry, run from the target project root:
 
 ```sh
-npm install musubix7@latest && npx musubix init
+npm install musubix8@latest && npx --no musubix8 init
 ```
 
 This installs the npm package, not a checkout of current Git `main`.
-Confirm the installed contents before using source-only documentation.
-The package is `musubix7`;
-its executable is `musubix`. `@latest` selects npm's
-latest release without a numeric version. `&&` prevents running `npx` if
-installation fails. The installed package must provide the local `musubix`
-executable; do not run `npx` with a missing executable or fetch an unrelated
-namesake package as a substitute.
+Both the package and the executable are named `musubix8`, separate from
+the predecessor's `musubix7` package and `musubix` executable.
+`&&` stops on install failure; `npx --no` declines any additional package installation.
 
 ### Destinations and safe reruns
 
-In Git `main`, `musubix init` copies all three Skills into the **calling working directory**. There
+`musubix8 init` copies all three Skills into the **calling working directory**. There
 is no host-selection option.
 
 | Skill | Copilot CLI | Claude Code |
@@ -205,7 +131,7 @@ successful execution of the process.
 Explicitly request `sdd-tdd` and start with one small feature.
 
 1. Clarify the goal, success conditions, and exclusions; resolve only unknowns that affect decisions.
-2. Write the single specification in `.sdd/specs/<feature>.md`, with EARS-form requirements (since 0.1.6), acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings.
+2. Write the single specification in `.sdd/specs/<feature>.md`, with EARS-form requirements, acceptance criteria, examples/counterexamples, stable REQ IDs, and test mappings. Where concrete user-visible examples help, add stable Given/When/Then scenarios linked to REQ IDs and tests.
 3. Use the host's planning facilities for dependencies and completion criteria, then run a meaningful failing assertion: **Red**, using the project's native runner.
 4. Make **the same test Green** with minimal implementation; refactor and run affected regressions as needed.
 5. Reconcile specification, implementation, and tests; collect required checks, evidence, and review before recording Done. Failures, skips, and unperformed checks are not success.
@@ -222,8 +148,11 @@ necessary regressions, evidence, and Done. Distinguish executed, reused, and unp
 ```
 
 Environment, import, or compiler failures and skipped tests are not TDD Red.
+The [optional EARS helper](.github/skills/sdd-tdd/references/helpers.md#ears-形の任意検査)
+checks sentence form only; it does not replace requirements review.
 See the [workflow](.github/skills/sdd-tdd/references/workflow.md) and
-[verification guide](.github/skills/sdd-tdd/references/verification.md).
+[verification guide](.github/skills/sdd-tdd/references/verification.md). For public-interface scenario execution,
+evidence, cleanup, and feature-map maintenance, see the [behavior guide](.github/skills/sdd-tdd/references/behavior.md).
 
 ## Start from existing code, then add a feature
 
@@ -246,7 +175,7 @@ If more reading is needed, stop and report before expanding the scope.
 Replace those example paths with your project's paths. After drafting, resolve
 intent and contradictions, supply missing requirements and actual tests, **run**
 the necessary checks, and identify verification gaps. **Actually establish a
-completed baseline with specifications, tests, and Done under musubix7 before**
+completed baseline with specifications, tests, and Done under musubix7 or musubix8 before**
 moving to change-unit SDD/TDD. Fill baseline gaps first or explicitly leave the
 work incomplete; a draft alone does not pass the completed-project gate.
 Then, for example:
@@ -328,7 +257,7 @@ or a required check that cannot run, with at most two fix attempts for the same 
 The delegation procedure hands bounded work to the host's own sub-agents. Sub-agents never
 approve, publish, or answer the owner, and the parent verifies their reports itself.
 The loop and the sub-agents are provided by the host (for example Copilot CLI or Claude Code);
-musubix7 adds no daemon, scheduler, or monitoring. Orca is not required.
+musubix8 adds no daemon, scheduler, or monitoring. Orca is not required.
 
 ## Optional Orca Bots handoff
 
@@ -337,7 +266,7 @@ For work delegated through Orca Bots, `sdd-tdd` includes an
 (detailed guide in Japanese). This is a **documentation-level extension to the
 SDD/TDD harness**, not a Bots plugin, installer, or runtime. It describes a thin
 handoff envelope and completion receipt that participants fill with verified
-identities and references; musubix7 does not automatically emit, send, or execute
+identities and references; musubix8 does not automatically emit, send, or execute
 them. **Orca is optional: GitHub Copilot CLI or Claude Code alone is sufficient.**
 
 ### Setup and discovery
@@ -346,7 +275,7 @@ Use the installation and discovery steps above in the actual target project
 root. The profile is part of `sdd-tdd`, at
 `.github/skills/sdd-tdd/references/orca-handoff.md` for Copilot or
 `.claude/skills/sdd-tdd/references/orca-handoff.md` for Claude; there is no separate
-musubix7 Bots installer. Confirm the source commit/version and installed contents,
+musubix8 Bots installer. Confirm the source commit/version and installed contents,
 then explicitly ask the host to read `sdd-tdd` and this reference. Placement or
 discovery does not prove execution. The profile is a shipped file of
 `sdd-tdd`; to check what a given version contains, install it and inspect the placed files.
@@ -363,7 +292,7 @@ ORCA skills get orchestration --json
 
 Bot creation, service connections/authentication, worker launch, message routing,
 and notification delivery belong to **Orca and the chosen host**, not
-`musubix init`. Availability depends on their versions and permissions; this
+`musubix8 init`. Availability depends on their versions and permissions; this
 Skill grants no access to an owner's credentials or connected accounts and
 requires no fixed model, tier, execution mode, or permission setting.
 
@@ -428,9 +357,8 @@ native host sessions are different evidence levels.
 | Observed installation | Earlier local-tarball installation was checked on Linux / Node.js 24, not every OS or the Node.js 22 minimum. |
 | Historical SDD/TDD sessions | Linux Copilot and Claude Code records cover discovery/loading and actual assertion Red to the same test Green for new and continued development. This is not a fresh verification of every latest native trigger. |
 | Observed ECR | Explicit reading and manual application through Copilot ACP covered documentation, explicitly requested refactoring, and stopping on a failed baseline. Latest native automatic triggers, Claude execution, and all-OS execution remain unverified. |
-| Writing Skill evidence | Earlier Linux focused tests, isolated real GiNZA/model execution and both-directory placement are recorded in the [0.1.3 preparation receipt](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md). Real-model evidence is reused for unchanged helper/requirements inputs, not rerun for 0.1.5. This is not native automatic-trigger or full host/model/OS verification. |
-| Windows corrections | Owner-confirmed native Windows acceptance of `83003da`: 55 passed, 0 failed, 7 capability-scoped symlink skips; [#26](https://github.com/nahisaho/musubix7/issues/26#issuecomment-7206626370) and [#27](https://github.com/nahisaho/musubix7/issues/27#issuecomment-7206626402) are closed. This is historical evidence, not native execution of the 0.1.5 candidate or full host-workflow/Windows GiNZA/model verification. |
-| Future verification | Broader macOS/native Windows host-workflow acceptance remains pending in [existing tracker #15](https://github.com/nahisaho/musubix7/issues/15). Dedicated WSL execution is also unverified; these are not added as mandatory gates for this change. |
+| Writing Skill evidence | The [Linux verification report](https://github.com/nahisaho/musubix7/blob/179c582cca3ce1d9cf2a3a365af4f9aad23e73dd/artifacts/technical-writing-v013/report.md) covers focused tests, a local GiNZA model run, and placement for both hosts. It does not cover every host or OS. |
+| OS coverage | Full macOS and native Windows host workflows, GiNZA on Windows, and dedicated WSL execution are not verified. |
 
 Historical evidence and detailed limits:
 [SDD/TDD host sessions](https://github.com/nahisaho/musubix7/blob/724998279e5221b2a9f7bccb63caec511809bfa5/artifacts/item9/host-check.md),
@@ -443,7 +371,7 @@ and records above for that later observation. Past success is not current-versio
 
 ## License
 
-musubix7 code, Skills, documentation, and examples are under the
+musubix8 code, Skills, documentation, and examples are under the
 [MIT License](LICENSE), except where otherwise noted. Copy whole Skill
 directories including their `LICENSE`, and retain the copyright and permission
 notices when copying, modifying, or redistributing. `init` includes the notices

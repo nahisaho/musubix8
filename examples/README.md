@@ -10,11 +10,11 @@
 | Python | [discount.py](python/discount.py)、[test_discount.py](python/test_discount.py) | TEST-DISCOUNT-PY-001 |
 | Rust | [src/lib.rs](rust/src/lib.rs) | TEST-DISCOUNT-RS-001 |
 
-実際の Red/Green と再現コマンドは [実行記録](../docs/verification.md)、前提ツールと全体の手順は [README](../README.md#検証の再現) を参照する。正本は元の実行後の補完であり、現在の成功テストを新たな Red として扱わない。
+実際の Red/Green と再現コマンドは [musubix7 での実行記録](https://github.com/nahisaho/musubix7/blob/v0.1.8/docs/verification.md)、musubix8 での進め方は [アプリケーション開発手順書](../docs/application-development-guide-ja.md) を参照する。正本は元の実行後の補完であり、現在の成功テストを新たな Red として扱わない。
 
 ## ショッピングサイトの実演
 
-[日本語AI Codingガイド](../docs/ai-coding-guide-ja.md)の
+[musubix7 の日本語AI Codingガイド](https://github.com/nahisaho/musubix7/blob/v0.1.8/docs/ai-coding-guide-ja.md)の
 [実行可能なcompanion](shopping-site/)です。
 料金・在庫・注文原子性・冪等性の正本は
 [shopping-site.md](shopping-site/.sdd/specs/shopping-site.md)に集約します。
@@ -23,7 +23,7 @@ source、node:test、HTML/CSS/JS、実HTTP script、実演時の途中状態を�
 
 ## Orca Bot経由のアプリ開発
 
-[日本語手順書](../docs/orca-bot-app-development-guide-ja.md)と
+[musubix7 の日本語手順書](https://github.com/nahisaho/musubix7/blob/v0.1.8/docs/orca-bot-app-development-guide-ja.md)と
 [ローカルタスクボード](orca-task-board/)です。
 Botからの実委譲と、別のfresh projectで直接Copilot CLIを使った独立実行を比較します。
 共通基本要件の受入とBot側の完成後変更を区別し、Node標準機能だけの実行例、

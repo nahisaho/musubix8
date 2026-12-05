@@ -86,7 +86,10 @@ test('npm init uses caller cwd, installs all Skills/hosts and repeat is a write-
   const sourceBefore = snapshot(source, true);
   const first = run('init');
   assert.equal(first.status, 0, first.stderr || first.stdout);
+  const { version } = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
   for (const name of names) {
+    const baseline = name === 'sdd-tdd' ? 'skill-install.json' : `skill-install-${name}.json`;
+    assert.equal(JSON.parse(readFileSync(join(target, '.sdd', baseline), 'utf8')).identity, `musubix8@${version}`);
     for (const host of hosts) {
       const destination = join(target, host, 'skills', name);
       assert.ok(existsSync(join(destination, 'SKILL.md')), `${host}/${name} must be installed`);
@@ -140,7 +143,7 @@ test('npm init rejects unknown commands/options without side effects', (t) => {
   for (const args of [[], ['publish'], ['init', '--force'], ['init', '../elsewhere']]) {
     const result = run(...args);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /usage: musubix init/);
+    assert.match(result.stderr, /usage: musubix8 init/);
     assert.deepEqual(readdirSync(target), []);
   }
 });
@@ -205,7 +208,7 @@ test('npm init refuses external/broken links and links aliasing package source w
         mkdirSync(join(target, '.sdd'));
         symlinkSync(join(outside, 'missing'), join(target, '.sdd/skill-install-existing-code-requirements.json'), 'file');
       } else {
-        const localSource = join(target, 'node_modules/musubix7');
+        const localSource = join(target, 'node_modules/musubix8');
         cpSync(source, localSource, { recursive: true });
         mkdirSync(join(target, '.claude/skills'), { recursive: true });
         symlinkSync(join(localSource, '.github/skills/existing-code-requirements'),

@@ -4,6 +4,66 @@
 
 English | [日本語](README-ja.md)
 
+## From musubix7 to musubix8
+
+[musubix7](https://github.com/nahisaho/musubix7) uses SDD to define what to build
+and TDD to implement it through Red → Green → Refactor. musubix8 keeps both and
+adds BDD: **agree on what users should observe before writing code, then use the
+same examples for acceptance testing.**
+
+For example, **Given** one item in stock, **When** a customer submits an order,
+**Then** the order is confirmed and the remaining stock is zero.
+
+### When BDD is most useful
+
+SDD and TDD can already use examples and acceptance tests. BDD is most useful
+when people can read the same requirement and still expect different outcomes.
+In inventory allocation, look for cases like these:
+
+- **A rule has more than one plausible interpretation.** Allocating by receipt
+  date or by expiry date can both fill the order, but use different lots.
+- **A boundary or prior state changes the result.** Decide whether a lot
+  expiring today is eligible and what happens if a reservation is canceled twice.
+- **A success response can hide a wrong state change.** Check which lots were
+  used, how much stock remains, and whether ineligible lots were left unchanged.
+
+Before coding, have the people who define, build, and test the behavior agree
+on the expected outcome of one example that distinguishes the interpretations.
+Then run it as an acceptance test through the actual UI, CLI, or API where
+practical. If existing acceptance criteria and tests already communicate and
+check the behavior, there is no need to write a duplicate scenario.
+
+### What the trials showed
+
+In 30 of 50 cases chosen to distinguish two interpretations of a business
+rule, both implementations reported success but saved different results.
+
+With the same implementation and tests, musubix7 and musubix8 produced the
+same results. The difference was what the verification helpers checked:
+with optional traceability and named-test evidence enabled, musubix8 caught
+a missing scenario-to-test link and refused to count a run with no matching
+cases as verified. The replay did not measure whether BDD reduces defects
+during development.
+
+#### Independent development comparison
+
+In a separate trial, four GitHub Copilot CLI sessions (two per version) each
+built the same two Node.js modules from scratch: inventory lot allocation and
+grant selection. All sessions received the same written requirements but did
+not share code or tests. Each submission ran against the same 20 acceptance
+cases, written before development and withheld from the implementers.
+**musubix7 0.1.8 passed 40/40 checks, and musubix8 0.1.1 passed 40/40**
+(20/20 in every session, with no skips).
+
+Both musubix7 sessions already recorded examples and counterexamples and
+linked requirements to tests. Both musubix8 sessions also gave Given/When/Then
+scenarios their own IDs, making each scenario easier to find in the
+specification and follow to a named test and its run output. A link alone
+did not establish that the test asserted every expected outcome. This small
+trial found no difference in acceptance results. It compared released
+workflows, not BDD in isolation, and does not establish a general effect on
+defect rates.
+
 ## Development with SDD, TDD, and BDD
 
 | Practice | Purpose | How musubix8 uses it |
@@ -13,9 +73,6 @@ English | [日本語](README-ja.md)
 | **BDD — Behavior-Driven Development** | Clarify expected behavior through concrete examples before implementation. | Describe **Given** a context, **When** an action occurs, **Then** an observable outcome follows; connect scenarios to requirements and tests, and exercise the public UI, CLI, or API where practical. |
 
 The workflow is **specification → concrete behavior examples → TDD implementation → scenario execution and evidence**.
-For example, “Given one item in stock, when a customer confirms an order, then the order is confirmed and stock becomes zero”
-connects the requirement to both an executable check and its observable side effect.
-BDD guides acceptance from the outside; TDD supports implementation on the inside. Neither replaces the specification.
 
 Use your project's existing test runner. Scenarios and traceability checks are optional;
 neither Gherkin nor a dedicated BDD runner is required. A matching scenario ID is not proof that its test ran or passed.
@@ -28,11 +85,32 @@ evidence-backed requirements extraction and technical writing with Japanese revi
 [Application development guide (Japanese)](docs/application-development-guide-ja.md) ·
 [Changelog (Git source)](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG.md)
 
-**Application trial:** With musubix8 0.1.1, a Node.js/SQLite order ledger
-passed 15 tests, with passing evidence for all 12 scenarios. An assertion-level
-Red → Green check caught and verified a fix for an inventory persistence bug
-in the trial app. No musubix8 defect was observed in this trial; it did not test
-production readiness. See the [validation results](https://github.com/nahisaho/musubix8/blob/main/CHANGELOG.md#musubix8-011).
+**Application trial:** With the npm release `musubix8@0.1.1`, we built 50 business
+CLI prototypes from scratch, including lot allocation, cash reconciliation,
+procurement voting, and records retention. Each had new domain logic, specifications,
+and tests; all shared a small Node.js/SQLite runtime.
+
+Each prototype exercised one concrete case where two plausible interpretations
+of a business rule disagreed. All 50 targeted assertions failed under the alternate
+interpretations and passed unchanged under the selected interpretations. In 30
+cases both implementations reported success but saved different results. The
+final run passed **150 business scenarios and 50 replay/revision checks** with
+no failures or skips. All 50 projects passed traceability and evidence checks.
+
+The cases were chosen for contrast; this was not an independent trial measuring
+how often SDD/TDD misses bugs. It used synthetic data and did not verify UI or
+production operation. The prototypes and raw logs are not public. See the
+[method and examples (Japanese)](docs/application-development-guide-ja.md#50本の実験結果).
+
+**Replay with musubix7 0.1.8:** With identical application code, fixtures, and
+tests, the 50 targeted Reds and 200 final passes matched. All 50 projects passed
+musubix7's `REQ → TEST` and check-level evidence validation. In separate probes,
+musubix7 accepted a contract missing a scenario-to-test link and a success record
+for a run that exited 0 without matching any test case. With optional scenario
+traceability and named-test evidence enabled, musubix8 rejected the missing
+`REQ → SCN → TEST` link and marked the unexecuted scenario as `unverified`.
+This replay reused the same scenario tests; it did not compare independent
+development workflows with and without BDD.
 
 ## Choose a Skill
 
@@ -60,6 +138,20 @@ human approval; unresolved intent or required high-risk consent remains a blocke
 | Your project | Its native language toolchain and test runner. Reproducing the bundled TypeScript example separately requires Node.js **24+** and `npm ci`. |
 | Write access | `.github/skills/`, `.claude/skills/`, and `.sdd/` in the target project root. No shared CLI configuration or authentication changes are needed. |
 
+### Install with npm (recommended)
+
+[musubix8 is available on npm](https://www.npmjs.com/package/musubix8).
+Run from the target project root:
+
+```sh
+npm install musubix8@latest && npx --no musubix8 init
+```
+
+`@latest` selects the version tagged `latest` on npm (`npm view musubix8 dist-tags`),
+not the current Git `main`. Both the package and the executable are named `musubix8`,
+separate from the predecessor's `musubix7` package and `musubix` executable.
+`&&` stops on install failure; `npx --no` declines any additional package installation.
+
 ### Install from Git source
 
 Run **from your target project root**, using an unused neighboring directory for
@@ -76,22 +168,6 @@ If you change the checkout location, update all three paths. Keep the printed
 source commit for reference, and run the final command from the target root too.
 The Git checkout also includes the changelog and examples, which the npm package
 does not ship.
-
-### Install with npm (recommended)
-
-Run `npm view musubix8 dist-tags` for the registry's current `latest`; `@latest` below resolves
-to it.
-
-Once a release is available in the registry, run from the target project root:
-
-```sh
-npm install musubix8@latest && npx --no musubix8 init
-```
-
-This installs the npm package, not a checkout of current Git `main`.
-Both the package and the executable are named `musubix8`, separate from
-the predecessor's `musubix7` package and `musubix` executable.
-`&&` stops on install failure; `npx --no` declines any additional package installation.
 
 ### Destinations and safe reruns
 
